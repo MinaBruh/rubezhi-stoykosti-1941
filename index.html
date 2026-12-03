@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рубежи стойкости: Города, принявшие удар врага | 1941–1942</title>
+  <meta name="description" content="Интерактивный исторический портал к 85-летию контрнаступления советских войск под Москвой (1941–1942 гг.). Волоколамск, Клин, Истра, Можайск, Наро-Фоминск, Дмитров, Тула.">
+  <link rel="icon" type="image/png" href="assets/images/logo-order-war.png">
+  <link rel="apple-touch-icon" href="assets/images/logo-order-war.png">
+
+  <!-- Google Fonts: Cormorant Garamond, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Основные стили -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <!-- Данные и логика (подключаются как обычные скрипты для полной совместимости с file://) -->
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- Текстура кинопленки / зернистости -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- 1. Sticky Glass Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#hero" class="brand" aria-label="На главную">
+        <span class="brand-emblem">
+          <img src="assets/images/logo-order-war.png" alt="Орден Отечественной войны" class="brand-logo-img">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">РУБЕЖИ СТОЙКОСТИ</span>
+          <span class="brand-sub">БИТВА ЗА МОСКВУ • 1941–1942</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Навигация по разделам">
+        <a href="#map-section" class="nav-link">Карта</a>
+        <a href="#timeline-section" class="nav-link">Хронология</a>
+        <a href="#before-after-section" class="nav-link">Тогда/Сейчас</a>
+        <a href="#forces-section" class="nav-link">Техника и Герои</a>
+        <a href="#archive-section" class="nav-link">Архив</a>
+        <a href="#cinema-section" class="nav-link">Кинохроника</a>
+        <a href="#quiz-section" class="nav-link">Квиз</a>
+      </nav>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Открыть меню" aria-expanded="false">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+    <!-- Индикатор прогресса чтения страницы -->
+    <div class="reading-progress-track" aria-hidden="true">
+      <div class="reading-progress-bar" id="reading-progress"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Hero-экран -->
+    <section class="hero" id="hero">
+      <div class="hero-bg-photo" aria-hidden="true"></div>
+      <canvas id="snow-canvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-kicker reveal">
+          <span class="mono-badge">85-Я ГОДОВЩИНА КОНТРНАСТУПЛЕНИЯ • 1941–2026</span>
+        </div>
+
+        <h1 class="hero-title reveal">
+          Рубежи стойкости:<br>
+          <span>Города, принявшие удар врага</span>
+        </h1>
+
+        <p class="hero-subtitle reveal">
+          Цифровой музей-хроника решающего сражения под Москвой. Семь подмосковных и тульских рубежей,
+          остановивших операцию «Тайфун» и положивших начало великому перелому зимы 1941–1942 годов.
+        </p>
+
+        <!-- Счетчики с анимацией накрутки цифр -->
+        <div class="hero-stats reveal">
+          <div class="stat-card glass-card">
+            <span class="stat-value" data-count-to="7">0</span>
+            <span class="stat-label">городов-рубежей</span>
+            <span class="stat-note">от Волоколамска до Тулы</span>
+          </div>
+          <div class="stat-card glass-card">
+            <span class="stat-value" data-count-to="203">0</span>
+            <span class="stat-label">дня битвы</span>
+            <span class="stat-note">30 сент. 1941 — 20 апр. 1942</span>
+          </div>
+          <div class="stat-card glass-card stat-card-accent">
+            <span class="stat-value stat-value-date"><span data-count-to="5">0</span>.12.1941</span>
+            <span class="stat-label">начало контрнаступления</span>
+            <span class="stat-note">первое поражение вермахта</span>
+          </div>
+        </div>
+
+        <div class="hero-actions reveal">
+          <a href="#map-section" class="btn-primary" id="hero-cta">
+            <span>Открыть тактическую карту</span>
+            <i data-lucide="arrow-down-right"></i>
+          </a>
+          <a href="#archive-section" class="btn-secondary">
+            <i data-lucide="file-text"></i>
+            <span>Архивные сводки</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Интерактивная тактическая SVG-карта Подмосковья -->
+    <section class="section" id="map-section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-index">01 / ОПЕРАТИВНАЯ ОБСТАНОВКА</span>
+          <h2 class="section-title">Тактическая карта обороны Москвы</h2>
+          <p class="section-lead">
+            Переключайте фазы сражения под картой, чтобы проследить изменение линии фронта с октября по декабрь 1941 года.
+            Нажмите на любой город-рубеж, чтобы открыть полное архивное досье.
+          </p>
+        </header>
+
+        <div class="map-workspace glass-card reveal">
+          <!-- Информационная панель текущей фазы и штабные инструменты -->
+          <div class="map-top-bar">
+            <div class="map-phase-info-col">
+              <div class="phase-indicator" id="phase-indicator">
+                <span class="phase-dot"></span>
+                <span class="phase-date mono" id="phase-date-text">Октябрь 1941</span>
+                <span class="phase-sep">—</span>
+                <span class="phase-name" id="phase-title-text">Оборонительный рубеж</span>
+              </div>
+              <div class="map-source-tag mono" id="map-source-label">Штабная карта: Оборона Москвы (30.09–5.12.1941)</div>
+            </div>
+
+            <div class="map-tools">
+              <button type="button" class="map-tool-btn map-tour-btn" id="map-tour-btn">
+                <i data-lucide="route"></i>
+                <span>Экскурсия по 7 рубежам</span>
+              </button>
+              <button type="button" class="map-tool-btn" id="map-legend-toggle" aria-expanded="false">
+                <i data-lucide="book-open"></i>
+                <span>Условные знаки</span>
+              </button>
+              <div class="map-zoom-group" role="group" aria-label="Масштаб карты">
+                <button type="button" class="map-zoom-btn" id="map-zoom-out" aria-label="Уменьшить карту">−</button>
+                <button type="button" class="map-zoom-readout mono" id="map-zoom-reset" title="Сбросить масштаб 1:1">100%</button>
+                <button type="button" class="map-zoom-btn" id="map-zoom-in" aria-label="Приблизить карту">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Раскрываемая справка по условным знакам советских штабных карт -->
+          <div class="map-legend-panel" id="map-legend-panel" hidden>
+            <div class="legend-grid">
+              <div class="legend-card-item">
+                <span class="legend-sym sym-blue-arrow">➜</span>
+                <div>
+                  <strong>Синие стрелы и линии</strong>
+                  <span>Удары и направления наступления войск вермахта (3 ТГр, 4 ТГр, 2 ТА)</span>
+                </div>
+              </div>
+              <div class="legend-card-item">
+                <span class="legend-sym sym-red-arrow">➜</span>
+                <div>
+                  <strong>Красные стрелы и линии</strong>
+                  <span>Контрудары, рубежи обороны и наступление армий РККА (16 А, 5 А, 33 А, 50 А, 1 Уд. А)</span>
+                </div>
+              </div>
+              <div class="legend-card-item">
+                <span class="legend-sym sym-defense-belt">шшш</span>
+                <div>
+                  <strong>Рубежи с зубцами / штриховка</strong>
+                  <span>Можайская линия и Московская зона обороны (прикрытие столицы)</span>
+                </div>
+              </div>
+              <div class="legend-card-item">
+                <span class="legend-sym sym-pin">◉</span>
+                <div>
+                  <strong>Интерактивные маркеры</strong>
+                  <span>Наведите курсор для символа города или нажмите для полного досье; при зуме карту можно перетаскивать мышью</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Контейнер стилизованной штабной SVG-карты + тултип -->
+          <div class="map-canvas-wrap map-canvas-svg" id="map-canvas-wrap">
+            <div class="map-panzoom" id="map-panzoom">
+              <svg id="tactical-map" viewBox="0 0 1200 920" preserveAspectRatio="none" role="img" aria-label="Стилизованная штабная карта Битвы за Москву 1941–1942 гг.">
+                <defs>
+                  <!-- Координатная сетка Генштаба -->
+                  <pattern id="staffGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+                    <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(236, 232, 223, 0.055)" stroke-width="1"/>
+                  </pattern>
+                  <pattern id="staffSubGrid" width="15" height="15" patternUnits="userSpaceOnUse">
+                    <path d="M 15 0 L 0 0 0 15" fill="none" stroke="rgba(236, 232, 223, 0.018)" stroke-width="0.5"/>
+                  </pattern>
+                  <radialGradient id="moscowGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#d97706" stop-opacity="0.42"/>
+                    <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+                  </radialGradient>
+                  <!-- Наконечники стрел в стиле советских штабных карт -->
+                  <marker id="arrEnemy" viewBox="0 0 14 14" refX="10" refY="7" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 12 7 L 1 12.5 L 3.8 7 Z" fill="#60a5fa" stroke="#0b0d10" stroke-width="0.8"/>
+                  </marker>
+                  <marker id="arrSoviet" viewBox="0 0 14 14" refX="10" refY="7" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 12.5 7 L 1 12.5 L 4 7 Z" fill="#ef4444" stroke="#fbbf24" stroke-width="0.8"/>
+                  </marker>
+                  <marker id="arrCounterGold" viewBox="0 0 14 14" refX="10" refY="7" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 12.5 7 L 1 12.5 L 4 7 Z" fill="#f59e0b" stroke="#7f1d1d" stroke-width="0.8"/>
+                  </marker>
+                </defs>
+
+                <!-- Подложка и координатная сетка -->
+                <rect width="1200" height="920" fill="#0d1117"/>
+                <rect width="1200" height="920" fill="url(#staffSubGrid)"/>
+                <rect width="1200" height="920" fill="url(#staffGrid)"/>
+                <rect x="14" y="14" width="1172" height="892" fill="none" stroke="rgba(236, 232, 223, 0.14)" stroke-width="1"/>
+
+                <!-- Градусная сетка и рамка -->
+                <g class="map-degree-labels" font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(156, 163, 175, 0.55)">
+                  <text x="160" y="30">34° в.д.</text>
+                  <text x="390" y="30">35° в.д.</text>
+                  <text x="615" y="30">36°30′ в.д.</text>
+                  <text x="840" y="30">38° в.д.</text>
+                  <text x="1060" y="30">39°30′ в.д.</text>
+                  <text x="24" y="135">57° с.ш.</text>
+                  <text x="24" y="420">55°45′ с.ш.</text>
+                  <text x="24" y="755">54°30′ с.ш.</text>
+                </g>
+
+                <!-- Реки и канал (географически точная гидрография) -->
+                <g class="map-hydrography" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Волга (север) -->
+                  <path d="M 40 245 Q 115 230 160 225 Q 250 185 385 90 Q 485 110 610 85 Q 760 40 940 55" stroke="rgba(96, 165, 250, 0.34)" stroke-width="3.2"/>
+                  <!-- Канал Москва–Волга -->
+                  <path d="M 615 88 Q 670 145 685 195 L 685 228 Q 685 305 700 390" stroke="rgba(96, 165, 250, 0.42)" stroke-width="3" stroke-dasharray="10 4"/>
+                  <!-- Москва-река -->
+                  <path d="M 330 490 Q 395 495 455 460 Q 525 430 615 415 T 710 415 Q 815 460 915 580 L 1060 645" stroke="rgba(96, 165, 250, 0.36)" stroke-width="3.2"/>
+                  <!-- Река Истра -->
+                  <path d="M 540 285 Q 555 335 555 360 Q 565 400 580 425" stroke="rgba(96, 165, 250, 0.3)" stroke-width="2"/>
+                  <!-- Река Нара -->
+                  <path d="M 480 495 Q 530 520 550 540 Q 610 595 685 665" stroke="rgba(96, 165, 250, 0.3)" stroke-width="2.2"/>
+                  <!-- Река Ока -->
+                  <path d="M 365 785 Q 445 735 565 695 Q 645 675 685 665 T 805 675 Q 865 645 915 580 Q 1005 615 1120 675" stroke="rgba(96, 165, 250, 0.38)" stroke-width="3.6"/>
+                  <!-- Река Упа (Тула) и Угра -->
+                  <path d="M 595 825 Q 665 820 715 815 Q 765 810 810 830" stroke="rgba(96, 165, 250, 0.28)" stroke-width="2.2"/>
+                  <path d="M 180 650 Q 290 660 365 710 L 420 740" stroke="rgba(96, 165, 250, 0.24)" stroke-width="2"/>
+                  <text x="698" y="155" fill="rgba(147, 197, 253, 0.55)" font-family="JetBrains Mono, monospace" font-size="10">кан. Москва–Волга</text>
+                  <text x="745" y="695" fill="rgba(147, 197, 253, 0.55)" font-family="JetBrains Mono, monospace" font-size="10">р. Ока</text>
+                </g>
+
+                <!-- Основные железные дороги и шоссе от Москвы -->
+                <g class="map-roads" fill="none" stroke="rgba(236, 232, 223, 0.14)" stroke-width="1.4" stroke-dasharray="5 5">
+                  <!-- Октябрьская ж/д / Ленинградское ш. -->
+                  <line x1="710" y1="415" x2="625" y2="330"/>
+                  <line x1="625" y1="330" x2="535" y2="205"/>
+                  <line x1="535" y1="205" x2="385" y2="90"/>
+                  <!-- Савеловская ж/д / Дмитровское ш. -->
+                  <line x1="710" y1="415" x2="685" y2="228"/>
+                  <line x1="685" y1="228" x2="685" y2="195"/>
+                  <!-- Волоколамское ш. / Рижская ж/д -->
+                  <line x1="710" y1="415" x2="555" y2="360"/>
+                  <line x1="555" y1="360" x2="390" y2="310"/>
+                  <line x1="390" y1="310" x2="160" y2="225"/>
+                  <!-- Минское / Можайское ш. -->
+                  <line x1="710" y1="415" x2="395" y2="495"/>
+                  <line x1="395" y1="495" x2="145" y2="535"/>
+                  <!-- Киевское ш. -->
+                  <line x1="710" y1="415" x2="550" y2="540"/>
+                  <line x1="550" y1="540" x2="475" y2="625"/>
+                  <line x1="475" y1="625" x2="445" y2="735"/>
+                  <!-- Симферопольское / Курское напр. -->
+                  <line x1="710" y1="415" x2="685" y2="665"/>
+                  <line x1="685" y1="665" x2="715" y2="815"/>
+                  <!-- Рязанское / Горьковское напр. -->
+                  <line x1="710" y1="415" x2="915" y2="580"/>
+                  <line x1="710" y1="415" x2="1030" y2="380"/>
+                </g>
+
+                <!-- Вспомогательные населённые пункты для исторической точности -->
+                <g class="map-ref-towns" font-family="Inter, sans-serif" font-size="11.5" fill="rgba(203, 213, 225, 0.58)">
+                  <circle cx="385" cy="90" r="4" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="394" y="88">Калинин</text>
+                  <circle cx="160" cy="225" r="3.5" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="148" y="218" text-anchor="end">Ржев</text>
+                  <circle cx="145" cy="535" r="4" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="135" y="538" text-anchor="end">Вязьма</text>
+                  <circle cx="685" cy="228" r="3" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="695" y="232">Яхрома</text>
+                  <circle cx="625" cy="330" r="3" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="633" y="328">Крюково</text>
+                  <circle cx="475" cy="625" r="3.5" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="466" y="630" text-anchor="end">Малоярославец</text>
+                  <circle cx="445" cy="735" r="4" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="434" y="740" text-anchor="end">Калуга</text>
+                  <circle cx="685" cy="665" r="3.5" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="674" y="670" text-anchor="end">Серпухов</text>
+                  <circle cx="805" cy="675" r="3.5" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="815" y="678">Кашира</text>
+                  <circle cx="915" cy="580" r="3.5" fill="#1e293b" stroke="rgba(203,213,225,0.5)"/><text x="925" y="584">Коломна</text>
+                </g>
+
+                <!-- === ФАЗА 1: ОКТЯБРЬ 1941 (Оборонительный рубеж) === -->
+                <g id="phase-october" class="map-phase-layer is-active">
+                  <!-- Ржевско-Вяземский рубеж (запад) -->
+                  <path d="M 215 65 Q 175 180 160 225 Q 150 385 145 535 Q 175 660 230 785" fill="none" stroke="rgba(200, 30, 30, 0.45)" stroke-width="2.5" stroke-dasharray="10 6"/>
+                  <text x="152" y="385" fill="rgba(248, 113, 113, 0.72)" font-family="JetBrains Mono, monospace" font-size="10.5" transform="rotate(-86 152 385)">Ржевско-Вяземский рубеж</text>
+
+                  <!-- Можайская линия обороны (с зубцами укрепрайонов) -->
+                  <path d="M 385 90 Q 375 215 390 310 Q 392 405 395 495 Q 435 565 475 625 L 445 735" fill="none" stroke="#c81e1e" stroke-width="3.2"/>
+                  <path d="M 385 90 Q 375 215 390 310 Q 392 405 395 495 Q 435 565 475 625 L 445 735" fill="none" stroke="#c81e1e" stroke-width="9" stroke-dasharray="2 12"/>
+                  <text x="358" y="425" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="10.5" transform="rotate(-88 358 425)">Можайская линия обороны</text>
+
+                  <!-- Линия фронта к 30 октября -->
+                  <path d="M 365 65 Q 395 140 390 310 Q 435 425 460 500 Q 510 530 550 540 Q 535 625 560 710 Q 645 795 715 845 L 785 875" fill="none" stroke="#60a5fa" stroke-width="2.8" stroke-dasharray="6 4"/>
+
+                  <!-- Клинья наступления вермахта -->
+                  <path class="staff-arrow-enemy" d="M 165 220 Q 275 155 368 102" fill="none" stroke="#60a5fa" stroke-width="4.5" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 175 430 Q 285 370 375 318" fill="none" stroke="#60a5fa" stroke-width="4.5" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 160 535 Q 280 515 378 498" fill="none" stroke="#60a5fa" stroke-width="4.5" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 225 690 Q 395 620 534 548" fill="none" stroke="#60a5fa" stroke-width="4.5" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 555 885 Q 640 855 698 824" fill="none" stroke="#60a5fa" stroke-width="4.5" marker-end="url(#arrEnemy)"/>
+
+                  <!-- Подписи группировок и армий -->
+                  <g font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">
+                    <text x="235" y="148" fill="#93c5fd">3 ТГр</text>
+                    <text x="245" y="370" fill="#93c5fd">4 ТГр</text>
+                    <text x="255" y="505" fill="#93c5fd">4 А вермахта</text>
+                    <text x="530" y="868" fill="#93c5fd">2 ТА Гудериана</text>
+
+                    <text x="445" y="130" fill="#fca5a5">Калининский фр.</text>
+                    <text x="765" y="535" fill="#fca5a5">ЗАПАДНЫЙ ФРОНТ</text>
+                    <text x="485" y="340" fill="#f87171">16 А</text>
+                    <text x="475" y="475" fill="#f87171">5 А</text>
+                    <text x="615" y="555" fill="#f87171">33 А</text>
+                    <text x="640" y="790" fill="#f87171">50 А</text>
+                  </g>
+                </g>
+
+                <!-- === ФАЗА 2: НОЯБРЬ 1941 (Критическая точка) === -->
+                <g id="phase-november" class="map-phase-layer">
+                  <!-- Московская зона обороны (полукольцо укреплений вокруг столицы) -->
+                  <path d="M 705 290 Q 625 320 618 415 Q 625 505 705 535" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4"/>
+                  <path d="M 705 290 Q 625 320 618 415 Q 625 505 705 535" fill="none" stroke="#d97706" stroke-width="8" stroke-dasharray="2 10"/>
+                  <text x="775" y="365" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="10.5">Московская зона обороны</text>
+
+                  <!-- Предельная линия фронта к 5 декабря 1941 -->
+                  <path d="M 385 90 Q 485 135 545 190 Q 645 205 680 232 Q 645 295 620 330 Q 595 360 568 380 Q 560 465 550 540 Q 580 620 610 680 Q 655 770 715 815 Q 785 835 835 765 Q 845 705 805 685" fill="none" stroke="#ef4444" stroke-width="3.6"/>
+
+                  <!-- Удары второго генерального штурма -->
+                  <path class="staff-arrow-enemy" d="M 410 295 Q 480 245 522 215" fill="none" stroke="#60a5fa" stroke-width="4" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 555 208 Q 625 215 668 225" fill="none" stroke="#60a5fa" stroke-width="3.8" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 548 220 Q 595 278 618 318" fill="none" stroke="#60a5fa" stroke-width="3.8" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 412 325 Q 485 345 540 356" fill="none" stroke="#60a5fa" stroke-width="4" marker-end="url(#arrEnemy)"/>
+                  <path class="staff-arrow-enemy" d="M 730 825 Q 815 805 812 695" fill="none" stroke="#60a5fa" stroke-width="4" marker-end="url(#arrEnemy)"/>
+
+                  <!-- Контрудары удержания РККА -->
+                  <path d="M 735 205 L 698 222" fill="none" stroke="#ef4444" stroke-width="3.2" marker-end="url(#arrSoviet)"/>
+                  <path d="M 835 645 L 812 670" fill="none" stroke="#ef4444" stroke-width="3.2" marker-end="url(#arrSoviet)"/>
+
+                  <!-- Пульсирующие очаги боев на критических рубежах -->
+                  <circle cx="535" cy="205" r="28" class="hotspot-pulse"/>
+                  <circle cx="685" cy="225" r="26" class="hotspot-pulse"/>
+                  <circle cx="555" cy="360" r="28" class="hotspot-pulse"/>
+                  <circle cx="550" cy="540" r="26" class="hotspot-pulse"/>
+                  <circle cx="715" cy="815" r="32" class="hotspot-pulse"/>
+
+                  <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">
+                    <text x="642" y="302" fill="#fca5a5">27 км до Кремля</text>
+                    <text x="720" y="192" fill="#fca5a5">1 Уд. А (Яхрома)</text>
+                    <text x="842" y="655" fill="#fca5a5">1 гв. кк Белова</text>
+                    <text x="752" y="845" fill="#93c5fd">Обход Тулы (2 ТА)</text>
+                  </g>
+                </g>
+
+                <!-- === ФАЗА 3: ДЕКАБРЬ 1941 (Контрнаступление) === -->
+                <g id="phase-december" class="map-phase-layer">
+                  <!-- Рубеж начала контрнаступления 5–6 декабря -->
+                  <path d="M 385 90 Q 525 180 620 330 Q 565 440 550 540 Q 615 715 715 815" fill="none" stroke="rgba(236, 232, 223, 0.28)" stroke-width="2" stroke-dasharray="5 5"/>
+
+                  <!-- Отодвинутая линия фронта (январь 1942) -->
+                  <path d="M 185 85 Q 155 180 160 225 Q 205 385 180 515 Q 260 665 360 765 Q 435 835 510 885" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="10 5"/>
+                  <text x="166" y="608" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="10.5" transform="rotate(52 166 608)">Линия фронта в январе 1942 г.</text>
+
+                  <!-- Стрелы контрнаступления РККА -->
+                  <!-- Калининский фронт -->
+                  <path class="counter-arrow" d="M 435 95 Q 310 135 205 195" fill="none" stroke="#ef4444" stroke-width="4.5" marker-end="url(#arrSoviet)"/>
+                  <!-- 30 А и 1 Уд. А -> Клин (15.12) -->
+                  <path class="counter-arrow" d="M 675 195 Q 605 188 552 202" fill="none" stroke="#f59e0b" stroke-width="4.5" marker-end="url(#arrCounterGold)"/>
+                  <path class="counter-arrow" d="M 522 208 Q 410 225 275 265" fill="none" stroke="#ef4444" stroke-width="4.2" marker-end="url(#arrSoviet)"/>
+                  <!-- 16 А -> Истра (11.12) -> Волоколамск (20.12) -->
+                  <path class="counter-arrow" d="M 678 395 Q 615 378 572 365" fill="none" stroke="#f59e0b" stroke-width="4.5" marker-end="url(#arrCounterGold)"/>
+                  <path class="counter-arrow" d="M 540 355 Q 465 332 408 315" fill="none" stroke="#ef4444" stroke-width="4.5" marker-end="url(#arrSoviet)"/>
+                  <path class="counter-arrow" d="M 374 308 Q 295 305 225 320" fill="none" stroke="#ef4444" stroke-width="3.8" marker-end="url(#arrSoviet)"/>
+                  <!-- 5 А -> Можайск (20.01) -->
+                  <path class="counter-arrow" d="M 675 430 Q 535 462 414 490" fill="none" stroke="#ef4444" stroke-width="4.5" marker-end="url(#arrSoviet)"/>
+                  <path class="counter-arrow" d="M 378 498 Q 295 508 210 518" fill="none" stroke="#ef4444" stroke-width="3.8" marker-end="url(#arrSoviet)"/>
+                  <!-- 33 А -> Наро-Фоминск (26.12) -->
+                  <path class="counter-arrow" d="M 675 450 Q 615 495 565 528" fill="none" stroke="#f59e0b" stroke-width="4.5" marker-end="url(#arrCounterGold)"/>
+                  <path class="counter-arrow" d="M 535 548 Q 420 595 310 645" fill="none" stroke="#ef4444" stroke-width="4" marker-end="url(#arrSoviet)"/>
+                  <!-- 50 А и 1 гв. кк от Тулы на Калугу (30.12) -->
+                  <path class="counter-arrow" d="M 700 810 Q 570 778 462 742" fill="none" stroke="#ef4444" stroke-width="4.5" marker-end="url(#arrSoviet)"/>
+                  <path class="counter-arrow" d="M 795 685 Q 725 745 620 775" fill="none" stroke="#f59e0b" stroke-width="4" marker-end="url(#arrCounterGold)"/>
+
+                  <!-- Подписи армий и дат освобождения -->
+                  <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">
+                    <text x="598" y="168" text-anchor="middle" fill="#fbbf24">30 А, 1 Уд. А • 15.12</text>
+                    <text x="595" y="352" fill="#fbbf24">16 А • 11.12</text>
+                    <text x="425" y="295" fill="#fca5a5">20.12</text>
+                    <text x="495" y="455" fill="#fca5a5">5 А • 20.01</text>
+                    <text x="595" y="512" fill="#fbbf24">33 А • 26.12</text>
+                    <text x="545" y="758" fill="#fca5a5">50 А • Калуга 30.12</text>
+                  </g>
+                </g>
+
+                <!-- Центральный маркер: МОСКВА (Ставка ВГК) -->
+                <g class="map-moscow" id="map-moscow-node" transform="translate(710, 415)">
+                  <circle r="54" fill="url(#moscowGlow)"/>
+                  <circle r="24" fill="none" stroke="rgba(217, 119, 6, 0.35)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <circle r="15" fill="#13161c" stroke="#fbbf24" stroke-width="2.5"/>
+                  <polygon points="0,-9 2.5,-2.5 9,-2.5 3.8,1.5 5.8,8 0,4 -5.8,8 -3.8,1.5 -9,-2.5 -2.5,-2.5" fill="#c81e1e"/>
+                  <text x="24" y="4" fill="#ece8df" font-family="Cormorant Garamond, serif" font-size="23" font-weight="700" letter-spacing="1.5">МОСКВА</text>
+                  <text x="24" y="20" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="10">СТАВКА ВГК • ЦЕНТР ОБОРОНЫ</text>
+                </g>
+
+                <!-- Линейка масштаба штабной карты -->
+                <g class="map-scale-bar" transform="translate(885, 868)">
+                  <rect x="-12" y="-18" width="275" height="44" rx="5" fill="rgba(11, 13, 16, 0.8)" stroke="rgba(255, 255, 255, 0.1)"/>
+                  <text x="125" y="-4" text-anchor="middle" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="9.5">МАСШТАБ СХЕМЫ: 1 : 2 500 000</text>
+                  <line x1="20" y1="10" x2="230" y2="10" stroke="#ece8df" stroke-width="1.5"/>
+                  <line x1="20" y1="6" x2="20" y2="14" stroke="#ece8df" stroke-width="1.5"/>
+                  <line x1="90" y1="6" x2="90" y2="14" stroke="#ece8df" stroke-width="1.5"/>
+                  <line x1="160" y1="6" x2="160" y2="14" stroke="#ece8df" stroke-width="1.5"/>
+                  <line x1="230" y1="6" x2="230" y2="14" stroke="#ece8df" stroke-width="1.5"/>
+                  <text x="20" y="22" text-anchor="middle" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="8.5">0</text>
+                  <text x="90" y="22" text-anchor="middle" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="8.5">50</text>
+                  <text x="160" y="22" text-anchor="middle" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="8.5">100</text>
+                  <text x="230" y="22" text-anchor="middle" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="8.5">150 км</text>
+                </g>
+
+                <!-- Интерактивные маркеры 7 городов-рубежей -->
+                <g id="city-markers-layer">
+                  <g class="city-node" data-city="volokolamsk" transform="translate(390, 310)" tabindex="0" role="button" aria-label="Волоколамск — открыть досье">
+                    <circle class="city-hit" r="32" fill="transparent"/>
+                    <circle class="city-pulse" r="20"/>
+                    <circle class="city-ring" r="12"/>
+                    <circle class="city-core" r="5"/>
+                    <text class="city-label" x="-16" y="-16" text-anchor="end">Волоколамск</text>
+                  </g>
+
+                  <g class="city-node" data-city="klin" transform="translate(535, 205)" tabindex="0" role="button" aria-label="Клин — открыть досье">
+                    <circle class="city-hit" r="32" fill="transparent"/>
+                    <circle class="city-pulse" r="20"/>
+                    <circle class="city-ring" r="12"/>
+                    <circle class="city-core" r="5"/>
+                    <text class="city-label" x="0" y="-20" text-anchor="middle">Клин</text>
+                  </g>
+
+                  <g class="city-node" data-city="dmitrov" transform="translate(685, 195)" tabindex="0" role="button" aria-label="Дмитров — открыть досье">
+                    <circle class="city-hit" r="32" fill="transparent"/>
+                    <circle class="city-pulse" r="20"/>
+                    <circle class="city-ring" r="12"/>
+                    <circle class="city-core" r="5"/>
+                    <text class="city-label" x="18" y="-12" text-anchor="start">Дмитров</text>
+                  </g>
+
+                  <g class="city-node" data-city="istra" transform="translate(555, 360)" tabindex="0" role="button" aria-label="Истра — открыть досье">
+                    <circle class="city-hit" r="32" fill="transparent"/>
+                    <circle class="city-pulse" r="20"/>
+                    <circle class="city-ring" r="12"/>
+                    <circle class="city-core" r="5"/>
+                    <text class="city-label" x="-18" y="-14" text-anchor="end">Истра</text>
+                  </g>
+
+                  <g class="city-node" data-city="mozhaysk" transform="translate(395, 495)" tabindex="0" role="button" aria-label="Можайск — открыть досье">
+                    <circle class="city-hit" r="32" fill="transparent"/>
+                    <circle class="city-pulse" r="20"/>
+                    <circle class="city-ring" r="12"/>
+                    <circle class="city-core" r="5"/>
+                    <text class="city-label" x="-18" y="24" text-anchor="end">Можайск</text>
+                  </g>
+
+                  <g class="city-node" data-city="narofominsk" transform="translate(550, 540)" tabindex="0" role="button" aria-label="Наро-Фоминск — открыть досье">
+                    <circle class="city-hit" r="32" fill="transparent"/>
+                    <circle class="city-pulse" r="20"/>
+                    <circle class="city-ring" r="12"/>
+                    <circle class="city-core" r="5"/>
+                    <text class="city-label" x="18" y="22" text-anchor="start">Наро-Фоминск</text>
+                  </g>
+
+                  <g class="city-node city-node-hero" data-city="tula" transform="translate(715, 815)" tabindex="0" role="button" aria-label="Тула — открыть досье">
+                    <circle class="city-hit" r="34" fill="transparent"/>
+                    <circle class="city-pulse" r="22"/>
+                    <circle class="city-ring" r="13"/>
+                    <circle class="city-core" r="5.5"/>
+                    <text class="city-label" x="20" y="6" text-anchor="start">Тула (Город-герой)</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Тултип при наведении на город -->
+            <div class="map-tooltip" id="map-tooltip" role="status" aria-hidden="true">
+              <div class="tooltip-thumb-wrap">
+                <img id="tooltip-img" src="" alt="">
+                <span class="tooltip-symbol-cap mono" id="tooltip-symbol-cap"></span>
+              </div>
+              <div class="tooltip-body">
+                <div class="tooltip-city" id="tooltip-city"></div>
+                <div class="tooltip-date mono" id="tooltip-date"></div>
+                <div class="tooltip-dist mono" id="tooltip-dist"></div>
+                <div class="tooltip-hint">Нажмите для открытия досье →</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Быстрый выбор города (удобно на мобильных и с клавиатуры) -->
+          <div class="city-quick-pills" id="city-quick-pills" aria-label="Быстрый выбор города"></div>
+
+          <!-- Ползунок времени под картой (3 фазы) -->
+          <div class="map-time-controls">
+            <div class="time-slider-wrap">
+              <label for="map-phase-slider" class="sr-only">Фаза битвы за Москву</label>
+              <input type="range" id="map-phase-slider" class="time-range" min="0" max="2" step="1" value="0">
+              <div class="phase-buttons" role="tablist" aria-label="Фазы сражения">
+                <button type="button" class="phase-btn is-active" data-phase="0">
+                  <span class="mono">01</span> Октябрь 1941 — Оборонительный рубеж
+                </button>
+                <button type="button" class="phase-btn" data-phase="1">
+                  <span class="mono">02</span> Ноябрь 1941 — Критическая точка
+                </button>
+                <button type="button" class="phase-btn" data-phase="2">
+                  <span class="mono">03</span> Декабрь 1941 — Контрнаступление
+                </button>
+              </div>
+            </div>
+            <div class="phase-fronts-bar mono" id="phase-fronts-text"></div>
+            <p class="phase-summary" id="phase-summary-text"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Интерактивная хронология (Timeline) -->
+    <section class="section" id="timeline-section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-index">02 / ЛЕТОПИСЬ СРАЖЕНИЯ</span>
+          <h2 class="section-title">Хронология битвы: 203 дня стойкости</h2>
+          <p class="section-lead">
+            От начала операции «Тайфун» 30 сентября 1941 года до полного освобождения Подмосковья в апреле 1942 года.
+          </p>
+        </header>
+
+        <div class="timeline-filters reveal" role="tablist" aria-label="Фильтр этапов хронологии">
+          <button type="button" class="filter-btn is-active" data-stage="all">Все этапы</button>
+          <button type="button" class="filter-btn" data-stage="defense">Оборона</button>
+          <button type="button" class="filter-btn" data-stage="turning">Перелом</button>
+          <button type="button" class="filter-btn" data-stage="counter">Контрнаступление</button>
+        </div>
+
+        <div class="timeline-list" id="timeline-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. Виджет «Тогда и Сейчас» (Before / After Slider) -->
+    <section class="section" id="before-after-section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-index">03 / СКВОЗЬ 85 ЛЕТ</span>
+          <h2 class="section-title">Тогда и Сейчас: Память мест</h2>
+          <p class="section-lead">
+            Потяните вертикальную шторку влево или вправо, чтобы сравнить огневые рубежи 1941 года и современный облик памятных мест.
+          </p>
+        </header>
+
+        <div class="ba-wrapper glass-card reveal">
+          <div class="ba-controls">
+            <div class="ba-location-tabs" id="ba-location-tabs" role="tablist"></div>
+            <div class="ba-caption-info">
+              <h3 id="ba-title"></h3>
+              <p id="ba-desc"></p>
+            </div>
+          </div>
+
+          <div class="ba-stage" id="ba-stage" tabindex="0" role="slider" aria-label="Сравнение фотографий 1941 и 2026 года" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <!-- Слой «Сейчас» (фон) -->
+            <img id="ba-img-after" class="ba-img ba-img-after" src="assets/images/ba-istra-2026.jpg" alt="Современный вид рубежа">
+            <!-- Слой «Тогда» (обрезаемый сверху) -->
+            <div class="ba-before-clip" id="ba-before-clip">
+              <img id="ba-img-before" class="ba-img ba-img-before" src="assets/images/ba-istra-1941.jpg" alt="Архивный вид рубежа">
+            </div>
+
+            <span class="ba-badge ba-badge-left mono" id="ba-label-before">1941</span>
+            <span class="ba-badge ba-badge-right mono" id="ba-label-after">2026</span>
+
+            <!-- Перетаскиваемая вертикальная шторка -->
+            <div class="ba-handle" id="ba-handle">
+              <div class="ba-handle-line"></div>
+              <div class="ba-handle-knob" aria-hidden="true">
+                <i data-lucide="move-horizontal"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Техника и Герои (Вкладки + Характеристики) -->
+    <section class="section" id="forces-section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-index">04 / АРСЕНАЛ И ПОДВИГ</span>
+          <h2 class="section-title">Техника и Герои Московской битвы</h2>
+          <p class="section-lead">
+            Боевые машины, переломившие ход сражения в зимних условиях, и военачальники с героями, чьи имена вписаны в историю обороны.
+          </p>
+        </header>
+
+        <div class="forces-tabs reveal" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab="weapons">
+            <i data-lucide="shield"></i>
+            <span>Вооружение</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="heroes">
+            <i data-lucide="award"></i>
+            <span>Командиры и Герои</span>
+          </button>
+        </div>
+
+        <div class="forces-panel is-active" id="panel-weapons"></div>
+        <div class="forces-panel" id="panel-heroes"></div>
+      </div>
+    </section>
+
+    <!-- 7. Цифровой архив (Модальные документы) -->
+    <section class="section" id="archive-section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-index">05 / РАССЕКРЕЧЕННЫЕ ФОНДЫ</span>
+          <h2 class="section-title">Цифровой архив 1941 года</h2>
+          <p class="section-lead">
+            Подлинные постановления ГКО, экстренные выпуски газеты «Правда», сводки Совинформбюро и наградные листы.
+            Нажмите на дело для чтения полного текста документа.
+          </p>
+        </header>
+
+        <div class="archive-grid" id="archive-grid"></div>
+      </div>
+    </section>
+
+    <!-- 8. Документальный кинозал (Rutube) -->
+    <section class="section section-dark" id="cinema-section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-index">06 / ДОКУМЕНТАЛЬНЫЙ КИНОЗАЛ</span>
+          <h2 class="section-title">Кинохроника и документальные фильмы</h2>
+          <p class="section-lead">
+            Подлинная фронтовая хроника 1942 года и документальные ленты о защите Москвы и городов-рубежей.
+            Выбирайте фильм из кинотеки или фильтруйте по темам и городам.
+          </p>
+        </header>
+
+        <div class="cinema-toolbar glass-card reveal">
+          <div class="cinema-filters" id="cinema-filters" role="tablist" aria-label="Фильтр документальных фильмов">
+            <button type="button" class="cinema-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">Все ленты</button>
+            <button type="button" class="cinema-filter-btn" data-filter="chronicle" role="tab" aria-selected="false">Кинохроника 1941–1942</button>
+            <button type="button" class="cinema-filter-btn" data-filter="counter" role="tab" aria-selected="false">Контрнаступление</button>
+            <button type="button" class="cinema-filter-btn" data-filter="cities" role="tab" aria-selected="false">Города-рубежи</button>
+          </div>
+          <div class="cinema-toolbar-meta">
+            <span class="cinema-watched-badge mono" id="cinema-watched-count">ПРОСМОТРЕНО: 1 / 6</span>
+            <div class="cinema-nav-pair">
+              <button type="button" class="cinema-step-btn" id="cinema-prev-btn" aria-label="Предыдущая лента">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <button type="button" class="cinema-step-btn" id="cinema-next-btn" aria-label="Следующая лента">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cinema-stage reveal">
+          <!-- Главный экран кинопоказа -->
+          <div class="cinema-player-card glass-card">
+            <div class="cinema-reel-header">
+              <div class="cinema-reel-tags">
+                <span class="mono-badge" id="cinema-active-reel">ЛЕНТА №01 / 06</span>
+                <span class="cinema-platform-pill mono" id="cinema-active-platform">RUTUBE • ОФИЦИАЛЬНЫЙ ПЛЕЕР</span>
+              </div>
+              <span class="cinema-duration-pill mono" id="cinema-active-duration">69 МИН</span>
+            </div>
+
+            <div class="cinema-screen-wrap" id="cinema-screen-wrap">
+              <iframe
+                id="cinema-iframe"
+                src="https://rutube.ru/play/embed/4be201a9343eeef15398dc796d551054"
+                title="Документальный фильм: Разгром немецких войск под Москвой"
+                allow="clipboard-write; autoplay; fullscreen"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+
+            <div class="cinema-now-playing">
+              <div class="cinema-title-row">
+                <div>
+                  <h3 class="cinema-active-title" id="cinema-active-title">«Разгром немецких войск под Москвой»</h3>
+                  <div class="cinema-active-author mono" id="cinema-active-author">Центральная студия кинохроники • 1942</div>
+                </div>
+                <a href="https://rutube.ru/video/4be201a9343eeef15398dc796d551054/" target="_blank" rel="noopener noreferrer" class="btn-secondary cinema-external-btn" id="cinema-watch-link">
+                  <i data-lucide="external-link"></i>
+                  <span>Открыть на Rutube</span>
+                </a>
+              </div>
+
+              <p class="cinema-active-summary" id="cinema-active-summary"></p>
+
+              <div class="cinema-highlights-box">
+                <span class="cinema-sub-label mono">В КАДРЕ И АРХИВЕ:</span>
+                <ul class="cinema-highlights-list" id="cinema-highlights-list"></ul>
+              </div>
+
+              <div class="cinema-cities-row">
+                <span class="cinema-sub-label mono">РУБЕЖИ В ФИЛЬМЕ:</span>
+                <div class="cinema-city-chips" id="cinema-city-chips"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Боковая кинотека / плейлист -->
+          <aside class="cinema-playlist glass-card" aria-label="Список документальных фильмов">
+            <div class="cinema-playlist-header">
+              <span class="mono">КИНОТЕКА ПОРТАЛА</span>
+              <span class="cinema-playlist-count mono" id="cinema-playlist-count">6 ЛЕНТ</span>
+            </div>
+            <div class="cinema-playlist-list" id="cinema-playlist-list"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Интерактивный мини-квиз «Проверь себя» -->
+    <section class="section" id="quiz-section">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-index">07 / ПРОВЕРКА ЗНАНИЙ</span>
+          <h2 class="section-title">Исторический квиз: «Знаток рубежей»</h2>
+          <p class="section-lead">
+            Ответьте на 5 вопросов по материалам портала и получите заслуженное тактическое звание.
+          </p>
+        </header>
+
+        <div class="quiz-card glass-card reveal" id="quiz-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10. Футер (под требования конкурса) -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <div class="footer-brand-head">
+            <img src="assets/images/logo-order-war.png" alt="Орден Отечественной войны" class="footer-logo-img">
+            <span class="brand-title">РУБЕЖИ СТОЙКОСТИ</span>
+          </div>
+          <p class="footer-desc">
+            Интерактивный исторический проект, посвященный 85-й годовщине контрнаступления советских войск под Москвой (1941–1942 гг.).
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Источники и архивы</h3>
+        <ul class="footer-links">
+          <li>
+            <a href="https://pamyat-naroda.ru/" target="_blank" rel="noopener noreferrer">
+              <i data-lucide="external-link"></i>
+              <span>Портал «Память народа» (ЦАМО РФ)</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://podvignaroda.ru/" target="_blank" rel="noopener noreferrer">
+              <i data-lucide="external-link"></i>
+              <span>Электронный банк документов «Подвиг народа»</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://tass.ru/" target="_blank" rel="noopener noreferrer">
+              <i data-lucide="external-link"></i>
+              <span>Историко-информационный архив ТАСС</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">О конкурсном проекте</h3>
+        <p class="footer-contest">
+          Конкурс творческих работ «Страницы народного подвига. Битва за Москву» | КИПФИН Финансового университета, 2026
+        </p>
+        <div class="footer-credits mono">
+          <div>Авторы проекта: <span>[ФИО участников группы]</span></div>
+          <div>Научный руководитель: <span>[ФИО, должность руководителя]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span class="mono">© 1941–2026 • ПАМЯТЬ ПОКОЛЕНИЙ</span>
+      <a href="#hero" class="back-to-top mono">НАВЕРХ ↑</a>
+    </div>
+  </footer>
+
+  <!-- Выдвижная боковая панель досье города (Drawer) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="city-drawer" id="city-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-city-name" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <span class="mono-badge" id="drawer-badge"></span>
+        <h2 class="drawer-title" id="drawer-city-name"></h2>
+        <div class="drawer-coords mono" id="drawer-coords"></div>
+        <div class="drawer-tactical-meta mono" id="drawer-tactical-meta"></div>
+      </div>
+      <button type="button" class="icon-close-btn" id="drawer-close" aria-label="Закрыть досье">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body">
+      <figure class="drawer-photo-frame">
+        <img id="drawer-image" src="" alt="">
+        <figcaption id="drawer-image-caption" class="mono"></figcaption>
+      </figure>
+
+      <div class="drawer-block">
+        <h3 class="drawer-block-title"><i data-lucide="calendar"></i> Ключевые даты</h3>
+        <dl class="drawer-dates-grid" id="drawer-dates"></dl>
+      </div>
+
+      <div class="drawer-block">
+        <h3 class="drawer-block-title"><i data-lucide="shield-alert"></i> Роль в обороне Москвы</h3>
+        <p id="drawer-role"></p>
+      </div>
+
+      <div class="drawer-block">
+        <h3 class="drawer-block-title"><i data-lucide="users"></i> Соединения и части</h3>
+        <p class="drawer-units mono" id="drawer-units"></p>
+      </div>
+
+      <div class="drawer-block">
+        <h3 class="drawer-block-title"><i data-lucide="star"></i> Главные герои рубежа</h3>
+        <ul class="drawer-heroes-list" id="drawer-heroes"></ul>
+      </div>
+
+      <blockquote class="drawer-quote">
+        <p id="drawer-quote-text"></p>
+        <cite id="drawer-quote-source" class="mono"></cite>
+      </blockquote>
+    </div>
+
+    <div class="drawer-tour-footer">
+      <button type="button" class="drawer-nav-btn" id="drawer-prev-city">
+        <i data-lucide="chevron-left"></i>
+        <span>Предыдущий</span>
+      </button>
+      <span class="drawer-tour-step mono" id="drawer-tour-step">1 / 7</span>
+      <button type="button" class="drawer-nav-btn" id="drawer-next-city">
+        <span>Следующий</span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Модальное окно архивного документа -->
+  <div class="modal-backdrop" id="doc-modal-backdrop" aria-hidden="true">
+    <div class="doc-modal" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+      <div class="doc-paper">
+        <div class="doc-modal-top">
+          <span class="doc-stamp mono" id="doc-modal-stamp"></span>
+          <button type="button" class="icon-close-btn icon-close-dark" id="doc-modal-close" aria-label="Закрыть документ">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="doc-meta mono">
+          <span id="doc-modal-source"></span> • <span id="doc-modal-date"></span>
+        </div>
+        <h2 class="doc-modal-title" id="doc-modal-title"></h2>
+        <pre class="doc-modal-body" id="doc-modal-body"></pre>
+        <div class="doc-modal-footer">
+          <a id="doc-modal-link" href="#" target="_blank" rel="noopener noreferrer" class="doc-source-link">
+            <span>Перейти к архивному фонду</span>
+            <i data-lucide="external-link"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Плавающий виджет «Радиоприемник 1941» -->
+  <aside class="radio-widget is-collapsed" id="radio-widget" aria-label="Радиоприемник 1941">
+    <div class="radio-header">
+      <div class="radio-title-group">
+        <span class="radio-led" id="radio-led" aria-hidden="true"></span>
+        <div>
+          <div class="radio-name">РАДИОПРИЕМНИК 1941</div>
+          <div class="radio-freq mono" id="radio-mode-label">ЧАСТОТА: ДВ 175 кГц</div>
+        </div>
+      </div>
+      <div class="radio-header-actions">
+        <button type="button" class="radio-mini-play-btn" id="radio-mini-play-btn" aria-label="Быстрое включение радио">
+          <i data-lucide="play"></i>
+        </button>
+        <button type="button" class="radio-collapse-btn" id="radio-collapse-btn" aria-label="Свернуть или развернуть радиоприемник" aria-expanded="false">
+          <i data-lucide="chevron-down"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="radio-body" id="radio-body">
+      <div class="radio-tracks" role="radiogroup" aria-label="Выбор трансляции">
+        <button type="button" class="radio-track-btn is-active" data-track="0">
+          <span class="mono">01</span> Сводка Совинформбюро (6.12.1941)
+        </button>
+        <button type="button" class="radio-track-btn" data-track="1">
+          <span class="mono">02</span> Метроном обороны Москвы
+        </button>
+      </div>
+
+      <div class="radio-controls">
+        <button type="button" class="radio-play-btn" id="radio-play-btn" aria-label="Воспроизвести или остановить">
+          <i data-lucide="play" id="radio-play-icon"></i>
+        </button>
+
+        <div class="radio-eq" id="radio-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="radio-volume-wrap">
+          <i data-lucide="volume-2"></i>
+          <label for="radio-volume" class="sr-only">Громкость</label>
+          <input type="range" id="radio-volume" min="0" max="1" step="0.05" value="0.6">
+        </div>
+      </div>
+
+      <div class="radio-status mono" id="radio-status">ГОТОВ К ЭФИРУ • НАЖМИТЕ PLAY</div>
+      <audio id="radio-audio" preload="none"></audio>
+    </div>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700">
+  <defs>
+    <linearGradient id="mos41" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d0e11"/>
+      <stop offset="70%" stop-color="#1c1d22"/>
+      <stop offset="100%" stop-color="#141518"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#mos41)"/>
+  <!-- Searchlight beams across night sky -->
+  <polygon points="180,530 460,40 530,40 210,530" fill="#ece8df" opacity="0.09"/>
+  <polygon points="980,530 610,20 675,20 1010,530" fill="#ece8df" opacity="0.08"/>
+  <polygon points="560,520 535,10 585,10 595,520" fill="#ece8df" opacity="0.06"/>
+  <!-- Barrage balloon -->
+  <ellipse cx="360" cy="185" rx="48" ry="20" transform="rotate(-12 360 185)" fill="#18191f" stroke="#52525b" stroke-width="1.5"/>
+  <line x1="360" y1="205" x2="360" y2="520" stroke="#52525b" stroke-dasharray="4 4" stroke-width="1"/>
+  <!-- Kremlin wall & Spasskaya tower blackout silhouette -->
+  <rect x="0" y="510" width="1200" height="190" fill="#111216"/>
+  <g fill="#090a0c" stroke="#3f3f46" stroke-width="1.5">
+    <rect x="140" y="425" width="920" height="90"/>
+    <rect x="550" y="210" width="90" height="305"/>
+    <polygon points="555,210 595,120 635,210"/>
+    <!-- Camouflaged Lenin Mausoleum / sandbags -->
+    <rect x="330" y="455" width="160" height="60"/>
+  </g>
+  <!-- Red star covered/dim -->
+  <circle cx="595" cy="112" r="6" fill="#c81e1e" opacity="0.55"/>
+  <rect x="24" y="24" width="1152" height="652" fill="none" stroke="#8a7c68" stroke-opacity="0.35" stroke-width="1"/>
+  <g transform="translate(48, 52)">
+    <rect width="260" height="64" fill="#0b0d10" fill-opacity="0.78" stroke="#c81e1e" stroke-opacity="0.7"/>
+    <text x="16" y="28" fill="#ece8df" font-family="monospace" font-size="18" font-weight="bold" letter-spacing="2">1941 • МОСКВА</text>
+    <text x="16" y="50" fill="#9ca3af" font-family="monospace" font-size="12">СВЕТОМАСКИРОВКА И ПВО СТОЛИЦЫ</text>
+  </g>
+  <text x="600" y="646" text-anchor="middle" fill="#a89f91" font-family="monospace" font-size="14" letter-spacing="1.5">КРАСНАЯ ПЛОЩАДЬ В ДНИ ОСАДНОГО ПОЛОЖЕНИЯ • ОКТЯБРЬ–НОЯБРЬ 1941</text>
+</svg>
