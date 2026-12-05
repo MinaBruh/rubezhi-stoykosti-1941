@@ -3600,7 +3600,7 @@ button {
 /* ==========================================================================
    Адаптивность (Tablet & Mobile)
    ========================================================================== */
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .main-nav {
     position: fixed;
     top: var(--header-height);
@@ -3622,6 +3622,9 @@ button {
   .nav-toggle {
     display: inline-flex;
   }
+}
+
+@media (max-width: 960px) {
 
   .hero-stats,
   .phase-buttons,
