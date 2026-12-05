@@ -1,0 +1,991 @@
+/* ==========================================================================
+   css/morse.css — Советский полевой приёмник и азбука Морзе (1941)
+   ========================================================================== */
+
+.morse-page-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(200, 30, 30, 0.14), transparent 44%),
+    radial-gradient(circle at 82% 8%, rgba(217, 119, 6, 0.12), transparent 42%),
+    #0b0d10;
+}
+
+.morse-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.morse-sound-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  background: rgba(217, 119, 6, 0.12);
+  color: #fde68a;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  transition: all 0.2s ease;
+}
+
+.morse-sound-pill.is-muted {
+  color: var(--text-dim);
+  border-color: var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.morse-sound-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+.morse-back-btn {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.morse-main {
+  padding: calc(var(--header-height) + 28px) 0 64px;
+}
+
+/* Советский плакатный заголовок */
+.morse-banner {
+  margin-bottom: 24px;
+  padding: 22px 26px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(46, 17, 15, 0.72), rgba(22, 24, 19, 0.88));
+  border: 2px solid rgba(200, 30, 30, 0.48);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.morse-banner-stamp {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  background: rgba(200, 30, 30, 0.22);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+  margin-bottom: 10px;
+}
+
+.morse-soviet-title {
+  font-family: "Russo One", "Oswald", sans-serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f3e6cb;
+  text-shadow: 0 3px 0 rgba(127, 29, 29, 0.8);
+  line-height: 1.1;
+}
+
+.morse-banner-lead {
+  margin-top: 8px;
+  max-width: 780px;
+  color: #d1d5db;
+  font-size: 0.96rem;
+}
+
+.morse-status-strip {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(217, 169, 98, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.morse-progress-pill,
+.morse-score-pill {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: rgba(11, 13, 16, 0.7);
+  border: 1px solid rgba(217, 169, 98, 0.32);
+  color: #fde68a;
+}
+
+.morse-score-pill {
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.morse-channel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.morse-chan-btn {
+  padding: 6px 11px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(17, 20, 26, 0.85);
+  color: #9ca3af;
+  transition: all 0.2s ease;
+}
+
+.morse-chan-btn.is-active {
+  border-color: #f59e0b;
+  background: rgba(217, 119, 6, 0.24);
+  color: #fff;
+}
+
+.morse-chan-btn.is-solved {
+  border-color: rgba(34, 197, 94, 0.6);
+  background: rgba(22, 101, 52, 0.32);
+  color: #bbf7d0;
+}
+
+/* Двухколоночная рабочая зона */
+.morse-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.morse-workspace.is-hidden {
+  display: none;
+}
+
+/* ЛЕВАЯ КОЛОНКА: Корпус полевого радиоприёмника */
+.soviet-receiver {
+  position: relative;
+  padding: 22px;
+  border-radius: 14px;
+  background:
+    linear-gradient(165deg, #2a1d13 0%, #19130e 42%, #120f0b 100%);
+  border: 3px solid #63462d;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(251, 191, 36, 0.24),
+    inset 0 0 36px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.receiver-screws span {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #b49263, #4c3721);
+  border: 1px solid rgba(0, 0, 0, 0.7);
+}
+
+.receiver-screws span:nth-child(1) { top: 10px; left: 10px; }
+.receiver-screws span:nth-child(2) { top: 10px; right: 10px; }
+.receiver-screws span:nth-child(3) { bottom: 10px; left: 10px; }
+.receiver-screws span:nth-child(4) { bottom: 10px; right: 10px; }
+
+.receiver-top-plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 10px;
+  border-bottom: 1px solid rgba(217, 169, 98, 0.25);
+}
+
+.receiver-model-badge {
+  font-family: "Oswald", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.1em;
+  color: #f3e5cc;
+}
+
+.receiver-channel-code {
+  font-size: 0.72rem;
+  color: #fbbf24;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(217, 119, 6, 0.4);
+}
+
+/* Динамик и индикаторы */
+.receiver-grille-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.receiver-speaker {
+  position: relative;
+  height: 70px;
+  border-radius: 8px;
+  border: 2px solid #6b4b30;
+  background: #140e09;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 5px 16px rgba(0, 0, 0, 0.85);
+}
+
+.receiver-cloth {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(199, 152, 92, 0.14) 0 3px, rgba(18, 12, 8, 0.88) 3px 9px),
+    repeating-linear-gradient(0deg, rgba(199, 152, 92, 0.1) 0 1px, transparent 1px 5px);
+}
+
+.receiver-emblem-bar {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: 4px;
+  background: rgba(18, 13, 9, 0.9);
+  border: 1px solid rgba(217, 169, 98, 0.5);
+  font-family: "Oswald", sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: #ead3a8;
+}
+
+.soviet-star-mark {
+  color: #ef4444;
+}
+
+.receiver-tubes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.receiver-eye-wrap,
+.cw-lamp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.58rem;
+  color: #cbb084;
+}
+
+.receiver-magic-eye {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0e2418 25%, #07120c 80%);
+  border: 2px solid #755537;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.9);
+}
+
+.eye-glow {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 140deg,
+    rgba(34, 197, 94, 0.14) 0deg 80deg,
+    rgba(74, 222, 128, 0.72) 80deg 360deg
+  );
+  opacity: 0.42;
+  transition: opacity 0.05s linear, filter 0.05s linear, transform 0.05s linear;
+}
+
+.receiver-magic-eye.is-beaming .eye-glow {
+  opacity: 1;
+  filter: drop-shadow(0 0 10px #4ade80);
+  background: conic-gradient(
+    from 176deg,
+    rgba(34, 197, 94, 0.2) 0deg 8deg,
+    rgba(134, 239, 172, 0.98) 8deg 360deg
+  );
+}
+
+.eye-cap {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #44403c, #0c0a09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.cw-lamp {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #52211d, #260d0b);
+  border: 2px solid #755537;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.85);
+  transition: background 0.04s linear, box-shadow 0.04s linear;
+}
+
+.cw-lamp.is-lit {
+  background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 60%, #dc2626);
+  box-shadow: 0 0 16px #f59e0b, 0 0 6px #fef08a;
+}
+
+/* Подсвеченная стеклянная шкала */
+.receiver-glass-dial {
+  padding: 13px 15px;
+  border-radius: 9px;
+  border: 2px solid #63462d;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(245, 158, 11, 0.2), rgba(24, 16, 8, 0.96) 80%),
+    #140d07;
+  box-shadow: inset 0 3px 18px rgba(0, 0, 0, 0.88);
+}
+
+.glass-dial-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: #cbb084;
+  margin-bottom: 8px;
+}
+
+.glass-dial-meta span:last-child {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.glass-scale-bar {
+  position: relative;
+  height: 30px;
+  border-radius: 4px;
+  background: rgba(10, 7, 4, 0.78);
+  border: 1px solid rgba(217, 169, 98, 0.28);
+}
+
+.glass-scale-ticks {
+  position: absolute;
+  inset: 5px 10px 12px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(245, 208, 138, 0.45) 0 1px,
+    transparent 1px 10px
+  );
+}
+
+.glass-scale-markers {
+  position: absolute;
+  inset: 0 10px;
+}
+
+.dial-freq-marker {
+  position: absolute;
+  bottom: 2px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: rgba(236, 214, 174, 0.62);
+}
+
+.dial-freq-marker.is-active {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.glass-scale-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10%;
+  width: 2.5px;
+  transform: translateX(-50%);
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+  transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.receiver-briefing {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(217, 169, 98, 0.25);
+  font-size: 0.9rem;
+  color: #f3e5cc;
+  line-height: 1.45;
+}
+
+/* Телеграфная лента перехвата */
+.telegraph-tape-wrap {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #e9dec4;
+  color: #1c1917;
+  border: 2px solid #8a7352;
+  box-shadow: inset 0 2px 10px rgba(85, 62, 31, 0.22);
+}
+
+.telegraph-tape-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  color: #574531;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(87, 69, 49, 0.22);
+}
+
+.telegraph-tape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tape-token {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(87, 69, 49, 0.28);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.tape-token:hover {
+  border-color: #991b1b;
+  background: rgba(254, 243, 199, 0.85);
+}
+
+.tape-token.is-transmitting {
+  border-color: #b91c1c;
+  background: #fee2e2;
+  transform: translateY(-2px);
+  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.28);
+}
+
+.tape-code {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #1c1917;
+}
+
+.tape-hint-char {
+  margin-top: 2px;
+  font-family: "Oswald", sans-serif;
+  font-size: 0.72rem;
+  color: #991b1b;
+}
+
+.tape-word-gap {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #785d3c;
+  padding: 0 4px;
+}
+
+/* Кнопки управления приёмом */
+.receiver-controls-deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(9, 7, 5, 0.58);
+  border: 1px solid rgba(124, 86, 54, 0.45);
+}
+
+.receiver-main-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 7px;
+  background: radial-gradient(circle at 30% 25%, #dc2626, #991b1b);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fff;
+  font-family: "Oswald", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 16px rgba(185, 28, 28, 0.4);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.receiver-main-play:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.receiver-main-play svg {
+  width: 16px;
+  height: 16px;
+}
+
+.receiver-speed-group {
+  display: inline-flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(217, 169, 98, 0.35);
+}
+
+.speed-btn {
+  padding: 8px 10px;
+  font-size: 0.66rem;
+  background: rgba(255, 255, 255, 0.03);
+  color: #c6ac84;
+}
+
+.speed-btn.is-active {
+  background: rgba(217, 119, 6, 0.25);
+  color: #fde68a;
+}
+
+.receiver-hint-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  border: 1px solid rgba(217, 169, 98, 0.38);
+  background: rgba(217, 119, 6, 0.12);
+  color: #fde68a;
+}
+
+.receiver-hint-btn:hover {
+  background: rgba(217, 119, 6, 0.24);
+}
+
+.receiver-hint-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Бланк приёма */
+.telegraph-blank {
+  padding: 15px 16px;
+  border-radius: 8px;
+  background: #f0e6cf;
+  color: #1c1917;
+  border: 2px solid #8a7352;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.blank-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 7px;
+  border-bottom: 1.5px solid rgba(153, 27, 27, 0.45);
+}
+
+.blank-title {
+  font-family: "Russo One", "Oswald", sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: #7f1d1d;
+}
+
+.blank-hint-meta {
+  font-size: 0.68rem;
+  color: #574531;
+}
+
+.blank-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.blank-slot {
+  width: 28px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(87, 69, 49, 0.4);
+  background: rgba(255, 255, 255, 0.72);
+  display: grid;
+  place-items: center;
+  font-family: "Oswald", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.blank-slot.is-hinted {
+  border-color: #b45309;
+  color: #991b1b;
+  background: #fef3c7;
+}
+
+.blank-slot-space {
+  width: 12px;
+}
+
+.blank-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.blank-input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1.5px solid #8a7352;
+  background: #fffcf5;
+  color: #111827;
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.blank-input:focus {
+  outline: none;
+  border-color: #b91c1c;
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18);
+}
+
+.blank-clear-btn {
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  border: 1.5px solid #8a7352;
+  background: rgba(87, 69, 49, 0.1);
+  color: #443523;
+}
+
+.blank-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.blank-submit-btn,
+.blank-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-family: "Oswald", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+}
+
+.blank-submit-btn {
+  background: #991b1b;
+  color: #fff;
+}
+
+.blank-submit-btn:hover {
+  background: #b91c1c;
+}
+
+.blank-next-btn {
+  background: #14532d;
+  color: #fff;
+}
+
+.blank-next-btn.is-hidden {
+  display: none;
+}
+
+.blank-submit-btn svg,
+.blank-next-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.blank-feedback {
+  font-size: 0.86rem;
+  font-weight: 600;
+  min-height: 20px;
+}
+
+.blank-feedback.is-ok {
+  color: #166534;
+}
+
+.blank-feedback.is-err {
+  color: #991b1b;
+}
+
+/* ПРАВАЯ КОЛОНКА: Советский справочник Азбуки Морзе */
+.manual-paper {
+  padding: 20px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at top right, rgba(180, 140, 82, 0.14), transparent 55%),
+    #ebe0c6;
+  color: #1c1917;
+  border: 3px double #7c2d12;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+}
+
+.manual-top-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #991b1b;
+}
+
+.manual-ministry {
+  font-family: "Oswald", sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: #7f1d1d;
+}
+
+.manual-star {
+  color: #b91c1c;
+  font-size: 1.05rem;
+}
+
+.manual-heading {
+  margin-top: 10px;
+  font-family: "Russo One", "Oswald", sans-serif;
+  font-size: 1.48rem;
+  letter-spacing: 0.06em;
+  color: #1c1917;
+}
+
+.manual-sub {
+  margin-top: 4px;
+  font-size: 0.84rem;
+  color: #4b3d2b;
+  line-height: 1.4;
+}
+
+.manual-mode-switch {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.manual-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-family: "Oswald", sans-serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.05em;
+  border: 1.5px solid rgba(87, 69, 49, 0.35);
+  background: rgba(255, 255, 255, 0.48);
+  color: #3f3121;
+  transition: all 0.2s ease;
+}
+
+.manual-mode-btn.is-active {
+  border-color: #991b1b;
+  background: #991b1b;
+  color: #fff;
+}
+
+.manual-mode-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.morse-alphabet-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.morse-letter-card {
+  padding: 7px 6px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(87, 69, 49, 0.32);
+  background: rgba(255, 252, 245, 0.72);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.morse-letter-card:hover {
+  border-color: #991b1b;
+  background: #fef3c7;
+  transform: translateY(-1px);
+}
+
+.morse-letter-card:active {
+  transform: translateY(0);
+}
+
+.morse-char {
+  font-family: "Russo One", "Oswald", sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: #7f1d1d;
+}
+
+.morse-dots {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #111827;
+}
+
+.morse-mnemonic {
+  font-size: 0.58rem;
+  color: #5c4b37;
+  line-height: 1.1;
+}
+
+.manual-key-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1.5px solid rgba(87, 69, 49, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.manual-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #4b3d2b;
+}
+
+.telegraph-key-btn {
+  padding: 11px 14px;
+  border-radius: 7px;
+  border: 2px solid #574531;
+  background: linear-gradient(180deg, #332418, #1a120c);
+  color: #fde68a;
+  font-family: "Oswald", sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 0 #110c08;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.telegraph-key-btn:active,
+.telegraph-key-btn.is-pressed {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #110c08;
+  background: linear-gradient(180deg, #4b2d1b, #23160d);
+}
+
+.key-brass-bar {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fde68a, #b45309);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+}
+
+/* Финальный экран награждения радиста */
+.morse-complete-card {
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+  align-items: center;
+  padding: 36px 28px;
+}
+
+.morse-complete-card.is-hidden {
+  display: none;
+}
+
+.complete-emblem {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  color: #fde68a;
+  background: radial-gradient(circle, #b91c1c, #7f1d1d);
+  border: 2px solid #f59e0b;
+}
+
+.complete-summary {
+  max-width: 560px;
+  color: #d6b685;
+  font-size: 0.96rem;
+}
+
+.complete-decoded-log {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.decoded-log-row {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(217, 169, 98, 0.25);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #f3e5cc;
+}
+
+.decoded-log-word {
+  color: #86efac;
+  font-weight: 700;
+}
+
+.complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 980px) {
+  .morse-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .morse-alphabet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .receiver-grille-row {
+    grid-template-columns: 1fr;
+  }
+}

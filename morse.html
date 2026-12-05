@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пост радиста 1941 — Шифрограмма Морзе | Рубежи стойкости</title>
+  <meta name="description" content="Интерактивная мини-игра в стиле советского радиоприёмника 1941 года: примите и расшифруйте 5 фронтовых радиограмм по таблице азбуки Морзе РККА.">
+  <link rel="icon" type="image/png" href="assets/images/logo-order-war.png">
+  <link rel="apple-touch-icon" href="assets/images/logo-order-war.png">
+
+  <!-- Советская плакатно-телеграфная и архивная типографика -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/morse.css">
+
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="js/morse.js" defer></script>
+</head>
+<body class="morse-page-body">
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Верхняя панель узла связи -->
+  <header class="site-header morse-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="На главную страницу портала">
+        <span class="brand-emblem">
+          <img src="assets/images/logo-order-war.png" alt="Орден Отечественной войны" class="brand-logo-img">
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">ПОСТ РАДИСТА • 1941</span>
+          <span class="brand-sub">УЗЕЛ СВЯЗИ ЗАПАДНОГО ФРОНТА • МОРЗЕ</span>
+        </span>
+      </a>
+
+      <div class="morse-header-actions">
+        <button type="button" class="morse-sound-pill" id="morse-ether-toggle" aria-pressed="true" title="Включить или выключить радиошум эфира">
+          <i data-lucide="volume-2"></i>
+          <span>ШУМ ЭФИРА: ВКЛ</span>
+        </button>
+        <a href="index.html" class="btn-secondary morse-back-btn">
+          <i data-lucide="arrow-left"></i>
+          <span>На главную карту</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="morse-main">
+    <div class="container">
+      <!-- Советский плакатный заголовок поста связи -->
+      <section class="morse-banner">
+        <div class="morse-banner-stamp mono">СССР • НАРКОМАТ ОБОРОНЫ • СЕКРЕТНО</div>
+        <h1 class="morse-soviet-title">ШИФРОГРАММА СТАВКИ • 1941</h1>
+        <p class="morse-banner-lead">
+          Прослушайте перехваченные телеграфные передачи на полевом приёмнике, сверьте сигналы с советской таблицей азбуки Морзе РККА и расшифруйте все 5 донесений битвы за Москву.
+        </p>
+
+        <div class="morse-status-strip">
+          <div class="morse-progress-pill mono" id="morse-progress-pill">РАДИОГРАММА 1 ИЗ 5</div>
+          <div class="morse-score-pill mono" id="morse-score-pill">РАСШИФРОВАНО: 0 / 5</div>
+          <div class="morse-channel-pills" id="morse-channel-pills" role="tablist" aria-label="Каналы шифрограмм"></div>
+        </div>
+      </section>
+
+      <!-- Основная рабочая зона: Приёмник слева + Советская таблица Морзе справа -->
+      <section class="morse-workspace" id="morse-workspace">
+        <!-- ЛЕВАЯ КОЛОНКА: Деревянный ламповый радиоприёмник 1941 года -->
+        <div class="soviet-receiver" id="soviet-receiver">
+          <div class="receiver-screws" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="receiver-top-plate">
+            <div class="receiver-model-badge">РАДИОПРИЕМНИК РБМ / 6Н-1 • ОБР. 1941</div>
+            <div class="receiver-channel-code mono" id="receiver-channel-code">КАНАЛ №01 • ДВ 188 кГц</div>
+          </div>
+
+          <!-- Акустическая решётка + Оптический глазок 6Е5С -->
+          <div class="receiver-grille-row">
+            <div class="receiver-speaker" aria-hidden="true">
+              <div class="receiver-cloth"></div>
+              <div class="receiver-emblem-bar">
+                <span class="soviet-star-mark">★</span>
+                <span>МОСКВА • СТАВКА ВГК • СВЯЗЬ</span>
+                <span class="soviet-star-mark">★</span>
+              </div>
+            </div>
+
+            <div class="receiver-tubes">
+              <div class="receiver-eye-wrap" title="Оптический индикатор 6Е5С (мигает в такт сигналам Морзе)">
+                <div class="receiver-magic-eye" id="morse-magic-eye">
+                  <span class="eye-glow"></span>
+                  <span class="eye-cap"></span>
+                </div>
+                <span class="mono">6Е5С</span>
+              </div>
+              <div class="cw-lamp-wrap" title="Сигнальная лампа телеграфного ключа">
+                <span class="cw-lamp" id="morse-cw-lamp"></span>
+                <span class="mono">КЛЮЧ CW</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Подсвеченная стеклянная шкала частот -->
+          <div class="receiver-glass-dial">
+            <div class="glass-dial-meta mono">
+              <span id="dial-band-label">ДИАПАЗОН: ДВ • ТЕЛЕГРАФ</span>
+              <span id="dial-freq-value">188 кГц</span>
+            </div>
+
+            <div class="glass-scale-bar">
+              <div class="glass-scale-ticks"></div>
+              <div class="glass-scale-markers" id="morse-dial-markers"></div>
+              <div class="glass-scale-needle" id="morse-dial-needle"></div>
+            </div>
+
+            <div class="receiver-briefing" id="receiver-briefing">
+              <!-- Заполняется из JS -->
+            </div>
+          </div>
+
+          <!-- Бумажная телеграфная лента с точками и тире -->
+          <div class="telegraph-tape-wrap">
+            <div class="telegraph-tape-head mono">
+              <span>ТЕЛЕГРАФНАЯ ЛЕНТА ПЕРЕХВАТА</span>
+              <span id="tape-letter-count">4 ЗНАКА</span>
+            </div>
+            <div class="telegraph-tape" id="telegraph-tape" aria-live="polite"></div>
+          </div>
+
+          <!-- Органы управления радиоприёмником -->
+          <div class="receiver-controls-deck">
+            <button type="button" class="receiver-main-play" id="morse-play-btn">
+              <i data-lucide="play"></i>
+              <span>ПРИНЯТЬ ПЕРЕДАЧУ</span>
+            </button>
+
+            <div class="receiver-speed-group" role="group" aria-label="Скорость телеграфа">
+              <button type="button" class="speed-btn is-active mono" data-speed="0.72">МЕДЛЕННО</button>
+              <button type="button" class="speed-btn mono" data-speed="1">ШТАТНО</button>
+            </div>
+
+            <button type="button" class="receiver-hint-btn mono" id="morse-hint-btn" title="Открыть следующую букву на бланке">
+              <i data-lucide="lightbulb"></i>
+              <span>ПОДСКАЗКА</span>
+            </button>
+          </div>
+
+          <!-- Бланк приёма радиограммы (форма ответа) -->
+          <form class="telegraph-blank" id="morse-answer-form" autocomplete="off">
+            <div class="blank-header">
+              <span class="blank-title">БЛАНК ПРИЁМА ШИФРОГРАММЫ №<span id="blank-num">01</span></span>
+              <span class="blank-hint-meta mono" id="blank-structure-hint">1 СЛОВО • 4 БУКВЫ</span>
+            </div>
+
+            <div class="blank-slots" id="blank-slots" aria-hidden="true"></div>
+
+            <div class="blank-input-row">
+              <label for="morse-answer-input" class="sr-only">Введите расшифрованное слово или фразу</label>
+              <input
+                type="text"
+                id="morse-answer-input"
+                class="blank-input"
+                placeholder="ВВЕДИТЕ РАСШИФРОВКУ ПО-РУССКИ..."
+                spellcheck="false"
+                required
+              >
+              <button type="button" class="blank-clear-btn mono" id="morse-clear-btn" title="Очистить бланк">СБРОС</button>
+            </div>
+
+            <div class="blank-actions">
+              <button type="submit" class="blank-submit-btn" id="morse-submit-btn">
+                <i data-lucide="check-circle-2"></i>
+                <span>ПРОВЕРИТЬ ДОНЕСЕНИЕ</span>
+              </button>
+              <button type="button" class="blank-next-btn is-hidden" id="morse-next-btn">
+                <span>СЛЕДУЮЩАЯ РАДИОГРАММА</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+
+            <div class="blank-feedback" id="morse-feedback" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА: Советский справочник «Азбука Морзе РККА» + ручной телеграфный ключ -->
+        <aside class="soviet-manual-panel">
+          <div class="manual-paper">
+            <div class="manual-top-rule">
+              <span class="manual-ministry">УПРАВЛЕНИЕ СВЯЗИ КРАСНОЙ АРМИИ • 1941</span>
+              <span class="manual-star">★</span>
+            </div>
+            <h2 class="manual-heading">ТАБЛИЦА АЗБУКИ МОРЗЕ</h2>
+            <p class="manual-sub">
+              Нажмите на любую букву, чтобы услышать её звуковой сигнал или сразу вписать её в телеграфный бланк.
+            </p>
+
+            <div class="manual-mode-switch" role="group" aria-label="Действие при нажатии на букву в таблице">
+              <button type="button" class="manual-mode-btn is-active" data-mode="listen">
+                <i data-lucide="volume-2"></i>
+                <span>Слушать звук</span>
+              </button>
+              <button type="button" class="manual-mode-btn" data-mode="input">
+                <i data-lucide="keyboard"></i>
+                <span>Вписать в ответ</span>
+              </button>
+            </div>
+
+            <div class="morse-alphabet-grid" id="morse-alphabet-grid"></div>
+
+            <!-- Справочная памятка ритма + Телеграфный ключ радиста -->
+            <div class="manual-key-footer">
+              <div class="manual-legend mono">
+                <span><strong>•</strong> — ТОЧКА (1 ед.)</span>
+                <span><strong>—</strong> — ТИРЕ (3 ед.)</span>
+              </div>
+              <button type="button" class="telegraph-key-btn" id="manual-cw-key">
+                <span class="key-brass-bar"></span>
+                <span>НАЖАТЬ ТЕЛЕГРАФНЫЙ КЛЮЧ (ПРОБУЙТЕ ПРОБЕЛ)</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Итоговый экран прохождения 5 шифрограмм (скрыт до завершения) -->
+      <section class="morse-complete-card soviet-receiver is-hidden" id="morse-complete-screen">
+        <div class="complete-emblem">★</div>
+        <div class="mono-badge" id="morse-rank-badge">ПРИСВОЕНО ЗВАНИЕ</div>
+        <h2 class="morse-soviet-title" id="morse-final-title">РАДИСТ ПЕРВОГО КЛАССА</h2>
+        <p class="complete-summary" id="morse-final-desc"></p>
+        <div class="complete-decoded-log" id="complete-decoded-log"></div>
+        <div class="complete-actions">
+          <button type="button" class="btn-primary" id="morse-restart-btn">
+            <i data-lucide="rotate-ccw"></i>
+            <span>Принять шифрограммы заново</span>
+          </button>
+          <a href="index.html" class="btn-secondary">
+            <i data-lucide="arrow-left"></i>
+            <span>Вернуться на портал</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

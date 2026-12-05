@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initDigitalArchive(DATA);
   initCinemaHall(DATA);
   initQuiz(DATA);
-  initRadioWidget();
+  initRadioWidget(DATA);
 });
 
 /** Безопасная инициализация иконок Lucide */
@@ -508,9 +508,11 @@ function initTacticalMap(DATA) {
     if (!city || !drawer) return;
 
     const foundIdx = tourOrder.indexOf(cityId);
-    if (foundIdx !== -1) currentTourIdx = foundIdx;
+    currentTourIdx = foundIdx;
     if (tourStepEl) {
-      tourStepEl.textContent = `${currentTourIdx + 1} / ${tourOrder.length}`;
+      tourStepEl.textContent = foundIdx !== -1
+        ? `${currentTourIdx + 1} / ${tourOrder.length}`
+        : "СТОЛИЦА • СТАВКА ВГК";
     }
 
     document.getElementById("drawer-badge").textContent = city.statusBadge;
@@ -575,13 +577,17 @@ function initTacticalMap(DATA) {
   }
   if (prevCityBtn) {
     prevCityBtn.addEventListener("click", () => {
-      currentTourIdx = (currentTourIdx - 1 + tourOrder.length) % tourOrder.length;
+      currentTourIdx = currentTourIdx < 0
+        ? tourOrder.length - 1
+        : (currentTourIdx - 1 + tourOrder.length) % tourOrder.length;
       openCityDrawer(tourOrder[currentTourIdx]);
     });
   }
   if (nextCityBtn) {
     nextCityBtn.addEventListener("click", () => {
-      currentTourIdx = (currentTourIdx + 1) % tourOrder.length;
+      currentTourIdx = currentTourIdx < 0
+        ? 0
+        : (currentTourIdx + 1) % tourOrder.length;
       openCityDrawer(tourOrder[currentTourIdx]);
     });
   }
@@ -1227,7 +1233,7 @@ function initQuiz(DATA) {
         desc: "Блестящий результат! Вы досконально знаете хронологию, рубежи обороны и ключевые сражения Битвы за Москву."
       };
     }
-    if (points >= 3) {
+    if (points >= Math.ceil(total * 0.6)) {
       return {
         rank: "Командир стрелковой дивизии",
         desc: "Уверенное владение материалом! Вы отлично ориентируетесь в событиях зимы 1941–1942 годов на подступах к столице."
@@ -1326,7 +1332,7 @@ function initQuiz(DATA) {
 
   function renderResult() {
     const result = getRank(score, questions.length);
-    sfx.playComplete(score >= 3);
+    sfx.playComplete(score >= Math.ceil(questions.length * 0.6));
 
     container.innerHTML = `
       <div class="quiz-progress-row">
@@ -1363,57 +1369,65 @@ function initQuiz(DATA) {
 }
 
 /* ==========================================================================
-   10. Плавающий виджет «Радиоприемник 1941» (<audio> + Web Audio API fallback)
+   10. Плавающий ретро-виджет «Радиоприемник 6Н-1 • 1941» (records/ + Web Audio SFX)
    ========================================================================== */
-function initRadioWidget() {
+function initRadioWidget(DATA) {
   const widget = document.getElementById("radio-widget");
   const collapseBtn = document.getElementById("radio-collapse-btn");
   const playBtn = document.getElementById("radio-play-btn");
   const miniPlayBtn = document.getElementById("radio-mini-play-btn");
   const volumeInput = document.getElementById("radio-volume");
-  const trackBtns = document.querySelectorAll(".radio-track-btn");
+  const staticToggleBtn = document.getElementById("radio-static-toggle");
+  const seekInput = document.getElementById("radio-seek");
+  const timeDisplayEl = document.getElementById("radio-time-display");
   const statusEl = document.getElementById("radio-status");
-  const freqEl = document.getElementById("radio-mode-label");
+  const headerFreqEl = document.getElementById("radio-mode-label");
+  const dialFreqEl = document.getElementById("radio-freq-readout");
+  const stationTitleEl = document.getElementById("radio-station-title");
+  const stationSubEl = document.getElementById("radio-station-sub");
+  const eyeLabelEl = document.getElementById("radio-eye-label");
+  const needleEl = document.getElementById("radio-dial-needle");
+  const scaleTrackEl = document.getElementById("radio-scale-track");
+  const scalePipsEl = document.getElementById("radio-scale-pips");
+  const presetsEl = document.getElementById("radio-presets");
+  const tunerKnobEl = document.getElementById("radio-tuner-knob");
+  const tuneDownBtn = document.getElementById("radio-tune-down");
+  const tuneUpBtn = document.getElementById("radio-tune-up");
 
-  if (!widget || !playBtn) return;
+  const stations = (DATA && DATA.radioStations) || [];
+  if (!widget || !playBtn || !stations.length) return;
 
-  const tracks = [
-    {
-      title: "Сводка Совинформбюро (6.12.1941)",
-      src: "assets/audio/sovinform-1941-12-06.mp3",
-      freq: "ЧАСТОТА: ДВ 175 кГц • ЭФИР 1941",
-      mode: "sovinform"
-    },
-    {
-      title: "Метроном обороны Москвы",
-      src: "assets/audio/metronome-moscow.mp3",
-      freq: "РИТМ СТОЛИЦЫ: 60 УД/МИН",
-      mode: "metronome"
-    }
-  ];
+  const MIN_FREQ = 150;
+  const MAX_FREQ = 560;
+  const LOCK_WINDOW_KHZ = 14;
 
-  let activeTrackIdx = 0;
+  const audioEl = document.getElementById("radio-audio") || new Audio();
+  audioEl.loop = false;
+  audioEl.volume = Number(volumeInput ? volumeInput.value : 0.7);
+
+  let currentFreq = stations[stations.length - 1].freq; // старт на 535 кГц (Ю. Левитан, 13.12.1941)
+  let lockedStationId = stations[stations.length - 1].id;
+  let loadedSrc = "";
   let isPlaying = false;
-  let audioEl = document.getElementById("radio-audio") || new Audio();
-  audioEl.loop = true;
-  audioEl.volume = Number(volumeInput ? volumeInput.value : 0.6);
+  let staticEnabled = true;
+  let isSeeking = false;
+  let glideRafId = null;
 
-  // Web Audio API синтезатор (гарантированный fallback при отсутствии MP3)
+  // Web Audio API: щелчки тумблера, свист гетеродина при настройке и шум лампового эфира
   let audioCtx = null;
-  let masterGain = null;
-  let noiseSource = null;
-  let metronomeTimer = null;
-  let morseTimer = null;
-  let usingFallback = false;
+  let sfxMaster = null;
+  let hissGainNode = null;
+  let hissSource = null;
+  let lastSweepAt = 0;
 
   function ensureAudioCtx() {
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
       audioCtx = new Ctx();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = Number(volumeInput ? volumeInput.value : 0.6);
-      masterGain.connect(audioCtx.destination);
+      sfxMaster = audioCtx.createGain();
+      sfxMaster.gain.value = Number(volumeInput ? volumeInput.value : 0.7);
+      sfxMaster.connect(audioCtx.destination);
     }
     if (audioCtx.state === "suspended") {
       audioCtx.resume().catch(() => {});
@@ -1421,128 +1435,171 @@ function initRadioWidget() {
     return audioCtx;
   }
 
-  function stopFallbackSynth() {
-    if (metronomeTimer) {
-      clearInterval(metronomeTimer);
-      metronomeTimer = null;
-    }
-    if (morseTimer) {
-      clearInterval(morseTimer);
-      morseTimer = null;
-    }
-    if (noiseSource) {
-      try {
-        noiseSource.stop();
-        noiseSource.disconnect();
-      } catch (_) {}
-      noiseSource = null;
-    }
-  }
-
-  // Винтажный радиошум (эфирный треск и теплое шипение)
-  function startVintageNoise(ctx, level) {
-    const bufferSize = ctx.sampleRate * 2;
+  function createNoiseBuffer(ctx, seconds = 2) {
+    const bufferSize = Math.floor(ctx.sampleRate * seconds);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     let lastOut = 0;
     for (let i = 0; i < bufferSize; i++) {
       const white = Math.random() * 2 - 1;
-      lastOut = (lastOut + 0.04 * white) / 1.04;
-      // Редкие легкие щелчки винтажной лампы
-      const crackle = Math.random() > 0.9985 ? (Math.random() * 0.45 - 0.22) : 0;
-      data[i] = lastOut * 0.8 + crackle;
+      lastOut = (lastOut + 0.055 * white) / 1.055;
+      const crackle = Math.random() > 0.9986 ? (Math.random() * 0.42 - 0.21) : 0;
+      data[i] = lastOut * 0.85 + crackle;
     }
+    return buffer;
+  }
+
+  function ensureTubeHiss() {
+    const ctx = ensureAudioCtx();
+    if (!ctx || hissSource) return;
 
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = createNoiseBuffer(ctx, 2.5);
     src.loop = true;
 
     const bandpass = ctx.createBiquadFilter();
     bandpass.type = "bandpass";
-    bandpass.frequency.value = 1100;
-    bandpass.Q.value = 0.9;
+    bandpass.frequency.value = 1150;
+    bandpass.Q.value = 0.85;
 
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.value = level;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
 
     src.connect(bandpass);
-    bandpass.connect(noiseGain);
-    noiseGain.connect(masterGain);
+    bandpass.connect(gain);
+    gain.connect(sfxMaster);
     src.start();
-    noiseSource = src;
+
+    hissSource = src;
+    hissGainNode = gain;
   }
 
-  // Щелчок метронома 60 уд/мин
-  function triggerMetronomeTick(ctx, accent) {
+  function updateTubeHissLevel(locked) {
+    if (!hissGainNode || !audioCtx) return;
+    let target = 0;
+    if (isPlaying) {
+      if (!locked) {
+        target = 0.22; // плотный эфирный шум между станциями
+      } else if (staticEnabled) {
+        target = 0.042; // мягкий ламповый фон поверх архивной речи
+      }
+    }
+    hissGainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.05);
+  }
+
+  function playMechanicalSwitch(heavy = false) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
     const now = ctx.currentTime;
+
+    // Короткий удар бакелитового тумблера
     const osc = ctx.createOscillator();
     const env = ctx.createGain();
-
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(accent ? 920 : 720, now);
-    osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+    osc.frequency.setValueAtTime(heavy ? 185 : 320, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + (heavy ? 0.055 : 0.032));
 
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(accent ? 0.55 : 0.38, now + 0.004);
-    env.gain.exponentialRampToValueAtTime(0.0008, now + 0.07);
+    env.gain.linearRampToValueAtTime(heavy ? 0.26 : 0.14, now + 0.003);
+    env.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.06 : 0.035));
 
     osc.connect(env);
-    env.connect(masterGain);
+    env.connect(sfxMaster);
     osc.start(now);
-    osc.stop(now + 0.08);
+    osc.stop(now + 0.07);
+
+    // Короткий сухой щелчок контактов
+    const clickBuf = createNoiseBuffer(ctx, 0.03);
+    const clickSrc = ctx.createBufferSource();
+    clickSrc.buffer = clickBuf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 1600;
+    const clickEnv = ctx.createGain();
+    clickEnv.gain.setValueAtTime(heavy ? 0.16 : 0.09, now);
+    clickEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+
+    clickSrc.connect(hp);
+    hp.connect(clickEnv);
+    clickEnv.connect(sfxMaster);
+    clickSrc.start(now);
   }
 
-  // Тональный радиопозывной («Внимание, говорит Москва...» в стиле эфира 1941)
-  function startBroadcastBeacon(ctx) {
-    const pattern = [0.14, 0.14, 0.34, 0.14, 0.34]; // короткий ритм радиосигнала
-    let step = 0;
+  function playTuningSweep(freqDelta, lockedNow) {
+    const nowMs = performance.now();
+    if (nowMs - lastSweepAt < 55) return;
+    lastSweepAt = nowMs;
 
-    const emitPulse = () => {
-      const dur = pattern[step % pattern.length];
-      step += 1;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const env = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(640, now);
-
-      env.gain.setValueAtTime(0.001, now);
-      env.gain.linearRampToValueAtTime(0.14, now + 0.015);
-      env.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-      osc.connect(env);
-      env.connect(masterGain);
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
-    };
-
-    emitPulse();
-    morseTimer = setInterval(emitPulse, 620);
-  }
-
-  function startFallbackSynth(track) {
     const ctx = ensureAudioCtx();
-    if (!ctx) {
-      statusEl.textContent = "АУДИО НЕ ПОДДЕРЖИВАЕТСЯ БРАУЗЕРОМ";
-      return;
-    }
-    stopFallbackSynth();
-    usingFallback = true;
+    if (!ctx) return;
+    const now = ctx.currentTime;
 
-    if (track.mode === "metronome") {
-      startVintageNoise(ctx, 0.09);
-      let beat = 0;
-      triggerMetronomeTick(ctx, true);
-      metronomeTimer = setInterval(() => {
-        beat += 1;
-        triggerMetronomeTick(ctx, beat % 2 === 0);
-      }, 1000);
-      statusEl.textContent = "СИНТЕЗ ЭФИРА • МЕТРОНОМ 60 УД/МИН";
-    } else {
-      startVintageNoise(ctx, 0.24);
-      startBroadcastBeacon(ctx);
-      statusEl.textContent = "СИНТЕЗ ЭФИРА • СВОДКА И ПОЗЫВНОЙ 1941";
+    // Короткий шорох перестройки диапазона + тон гетеродина
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = createNoiseBuffer(ctx, 0.09);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1350 + Math.min(900, Math.abs(freqDelta) * 45);
+    bp.Q.value = 1.8;
+
+    const hEnv = ctx.createGain();
+    hEnv.gain.setValueAtTime(0.001, now);
+    hEnv.gain.linearRampToValueAtTime(lockedNow ? 0.05 : 0.12, now + 0.01);
+    hEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+    hiss.connect(bp);
+    bp.connect(hEnv);
+    hEnv.connect(sfxMaster);
+    hiss.start(now);
+
+    if (!lockedNow) {
+      const whistle = ctx.createOscillator();
+      const wEnv = ctx.createGain();
+      const startPitch = 480 + ((currentFreq - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)) * 720;
+      whistle.type = "sine";
+      whistle.frequency.setValueAtTime(startPitch, now);
+      whistle.frequency.exponentialRampToValueAtTime(
+        Math.max(220, startPitch + freqDelta * 12),
+        now + 0.08
+      );
+      wEnv.gain.setValueAtTime(0.001, now);
+      wEnv.gain.linearRampToValueAtTime(0.032, now + 0.012);
+      wEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+      whistle.connect(wEnv);
+      wEnv.connect(sfxMaster);
+      whistle.start(now);
+      whistle.stop(now + 0.09);
     }
+  }
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "00:00";
+    const total = Math.floor(sec);
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function freqToPercent(freq) {
+    return Math.max(0, Math.min(100, ((freq - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)) * 100));
+  }
+
+  function getBandName(freq) {
+    return freq < 250 ? "ДВ" : "СВ";
+  }
+
+  function findLockedStation(freq) {
+    let best = null;
+    let bestDiff = Infinity;
+    for (const s of stations) {
+      const diff = Math.abs(freq - s.freq);
+      if (diff <= LOCK_WINDOW_KHZ && diff < bestDiff) {
+        best = s;
+        bestDiff = diff;
+      }
+    }
+    return best;
   }
 
   function updatePlayUI(playing) {
@@ -1556,79 +1613,355 @@ function initRadioWidget() {
     refreshIcons();
   }
 
-  function stopAllAudio() {
-    audioEl.pause();
-    audioEl.currentTime = 0;
-    stopFallbackSynth();
-    usingFallback = false;
-    updatePlayUI(false);
-    statusEl.textContent = "ПАУЗА • НАЖМИТЕ PLAY";
+  function renderScaleAndPresets() {
+    if (scalePipsEl) {
+      scalePipsEl.innerHTML = stations
+        .map(
+          (s) => `
+          <button
+            type="button"
+            class="radio-scale-pip"
+            data-station-id="${s.id}"
+            style="left: ${freqToPercent(s.freq).toFixed(2)}%"
+            title="${s.freq} кГц — ${s.title}"
+          >
+            <span>${s.freq}</span>
+            <span class="radio-scale-pip-dot"></span>
+          </button>`
+        )
+        .join("");
+
+      scalePipsEl.querySelectorAll(".radio-scale-pip").forEach((pip) => {
+        pip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const target = stations.find((s) => s.id === pip.dataset.stationId);
+          if (target) glideToFrequency(target.freq);
+        });
+      });
+    }
+
+    if (presetsEl) {
+      presetsEl.innerHTML = stations
+        .map(
+          (s) => `
+          <button
+            type="button"
+            class="radio-preset-btn"
+            data-station-id="${s.id}"
+            title="${s.title} (${s.subtitle})"
+          >
+            <span class="radio-preset-freq">${s.freq}</span>
+            <span class="radio-preset-name">${s.shortDate} • ${s.title}</span>
+          </button>`
+        )
+        .join("");
+
+      presetsEl.querySelectorAll(".radio-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = stations.find((s) => s.id === btn.dataset.stationId);
+          if (target) glideToFrequency(target.freq);
+        });
+      });
+    }
   }
 
-  function playCurrentTrack() {
-    const track = tracks[activeTrackIdx];
-    freqEl.textContent = track.freq;
+  function applyFrequency(nextFreq, withSweepSfx = false) {
+    const clamped = Math.round(Math.max(MIN_FREQ, Math.min(MAX_FREQ, nextFreq)));
+    const delta = clamped - currentFreq;
+    currentFreq = clamped;
 
-    stopFallbackSynth();
-    usingFallback = false;
-    audioEl.src = track.src;
+    const pct = freqToPercent(currentFreq);
+    const band = getBandName(currentFreq);
+    const station = findLockedStation(currentFreq);
 
-    const handleFallback = () => {
-      if (!isPlaying && usingFallback) return;
-      updatePlayUI(true);
-      startFallbackSynth(track);
-    };
+    if (needleEl) needleEl.style.left = `${pct.toFixed(2)}%`;
+    if (tunerKnobEl) {
+      const deg = (currentFreq - MIN_FREQ) * 2.1;
+      tunerKnobEl.style.setProperty("--knob-deg", `${deg.toFixed(1)}deg`);
+      tunerKnobEl.setAttribute("aria-valuenow", String(currentFreq));
+    }
+    if (dialFreqEl) dialFreqEl.textContent = `${currentFreq} кГц • ${band}`;
 
-    audioEl.onerror = handleFallback;
+    widget.classList.toggle("is-locked", Boolean(station));
+    if (eyeLabelEl) eyeLabelEl.textContent = station ? "ПРИЁМ" : "ПОИСК";
 
-    const playPromise = audioEl.play();
-    if (playPromise && typeof playPromise.then === "function") {
-      playPromise
+    if (withSweepSfx && delta !== 0) {
+      playTuningSweep(delta, Boolean(station));
+    }
+
+    if (scalePipsEl) {
+      scalePipsEl.querySelectorAll(".radio-scale-pip").forEach((pip) => {
+        pip.classList.toggle("is-active", Boolean(station && pip.dataset.stationId === station.id));
+      });
+    }
+    if (presetsEl) {
+      presetsEl.querySelectorAll(".radio-preset-btn").forEach((btn) => {
+        btn.classList.toggle("is-active", Boolean(station && btn.dataset.stationId === station.id));
+      });
+    }
+
+    if (station) {
+      const isNewStation = lockedStationId !== station.id || loadedSrc !== station.src;
+      lockedStationId = station.id;
+
+      if (headerFreqEl) headerFreqEl.textContent = `${band} ${currentFreq} кГц • ${station.shortDate}`;
+      if (stationTitleEl) stationTitleEl.textContent = station.title;
+      if (stationSubEl) stationSubEl.textContent = station.subtitle;
+
+      if (isNewStation) {
+        loadedSrc = station.src;
+        audioEl.src = station.src;
+        audioEl.currentTime = 0;
+        if (seekInput) seekInput.value = "0";
+        if (timeDisplayEl) timeDisplayEl.textContent = "00:00 / 00:00";
+
+        if (withSweepSfx) playMechanicalSwitch(false);
+        if (isPlaying) {
+          audioEl.play().catch(() => {});
+          if (statusEl) statusEl.textContent = `ЭФИР ${currentFreq} кГц • ${station.title.toUpperCase()}`;
+        } else if (statusEl) {
+          statusEl.textContent = `ВОЛНА ${currentFreq} кГц • НАЖМИТЕ PLAY`;
+        }
+      } else if (!isPlaying && statusEl) {
+        statusEl.textContent = `ВОЛНА ${currentFreq} кГц • НАЖМИТЕ PLAY`;
+      }
+      updateTubeHissLevel(true);
+    } else {
+      if (lockedStationId !== null) {
+        lockedStationId = null;
+        audioEl.pause();
+      }
+      if (headerFreqEl) headerFreqEl.textContent = `${band} ${currentFreq} кГц • МЕЖДУ ВОЛНАМИ`;
+      if (stationTitleEl) stationTitleEl.textContent = "Свободный эфир (межстанционный шум)";
+      if (stationSubEl) stationSubEl.textContent = "Крутите ручку настройки до совпадения с меткой на шкале";
+      if (statusEl) {
+        statusEl.textContent = isPlaying
+          ? `ПОИСК СИГНАЛА • ${currentFreq} кГц (ШУМ ЭФИРА)`
+          : `ЧАСТОТА ${currentFreq} кГц • НЕТ НЕСУЩЕЙ`;
+      }
+      updateTubeHissLevel(false);
+    }
+  }
+
+  function glideToFrequency(targetFreq) {
+    if (glideRafId) cancelAnimationFrame(glideRafId);
+    const startFreq = currentFreq;
+    const diff = targetFreq - startFreq;
+    if (Math.abs(diff) < 1) {
+      applyFrequency(targetFreq, true);
+      return;
+    }
+    const duration = Math.min(420, Math.max(180, Math.abs(diff) * 1.4));
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      applyFrequency(startFreq + diff * eased, true);
+      if (progress < 1) {
+        glideRafId = requestAnimationFrame(step);
+      } else {
+        glideRafId = null;
+        applyFrequency(targetFreq, false);
+      }
+    }
+
+    glideRafId = requestAnimationFrame(step);
+  }
+
+  function snapIfCloseToStation() {
+    const station = findLockedStation(currentFreq);
+    if (station && Math.abs(currentFreq - station.freq) > 0) {
+      glideToFrequency(station.freq);
+    }
+  }
+
+  function startPlayback() {
+    ensureAudioCtx();
+    ensureTubeHiss();
+    playMechanicalSwitch(true);
+
+    const station = findLockedStation(currentFreq);
+    updatePlayUI(true);
+
+    if (station) {
+      if (loadedSrc !== station.src) {
+        loadedSrc = station.src;
+        audioEl.src = station.src;
+      }
+      audioEl
+        .play()
         .then(() => {
-          usingFallback = false;
-          updatePlayUI(true);
-          statusEl.textContent = `В ЭФИРЕ: ${track.title.toUpperCase()}`;
+          if (statusEl) statusEl.textContent = `ЭФИР ${currentFreq} кГц • ${station.title.toUpperCase()}`;
         })
         .catch(() => {
-          // Файл отсутствует или заблокирован локально — запускаем Web Audio API fallback
-          handleFallback();
+          if (statusEl) statusEl.textContent = `ЛАМПОВЫЙ ФОН • ${station.title.toUpperCase()}`;
         });
+      updateTubeHissLevel(true);
     } else {
-      handleFallback();
+      if (statusEl) statusEl.textContent = `ПОИСК СИГНАЛА • ${currentFreq} кГц (ШУМ ЭФИРА)`;
+      updateTubeHissLevel(false);
     }
+  }
+
+  function stopPlayback() {
+    playMechanicalSwitch(true);
+    audioEl.pause();
+    updatePlayUI(false);
+    updateTubeHissLevel(Boolean(findLockedStation(currentFreq)));
+    if (statusEl) statusEl.textContent = `ПРИЕМНИК ВЫКЛЮЧЕН • ${currentFreq} кГц`;
   }
 
   const togglePlayback = () => {
     if (isPlaying) {
-      stopAllAudio();
+      stopPlayback();
     } else {
-      playCurrentTrack();
+      startPlayback();
     }
   };
 
   playBtn.addEventListener("click", togglePlayback);
   if (miniPlayBtn) miniPlayBtn.addEventListener("click", togglePlayback);
 
-  trackBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeTrackIdx = Number(btn.dataset.track);
-      trackBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
-      freqEl.textContent = tracks[activeTrackIdx].freq;
-      if (isPlaying) {
-        playCurrentTrack();
-      } else {
-        statusEl.textContent = `ВЫБРАНО: ${tracks[activeTrackIdx].title.toUpperCase()}`;
+  // Крутилка частоты (перетаскивание мышью/пальцем, колесо мыши и клавиатура)
+  if (tunerKnobEl) {
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let dragFreq = currentFreq;
+
+    tunerKnobEl.addEventListener("pointerdown", (e) => {
+      if (glideRafId) cancelAnimationFrame(glideRafId);
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      dragFreq = currentFreq;
+      ensureAudioCtx();
+      if (isPlaying) ensureTubeHiss();
+      tunerKnobEl.setPointerCapture(e.pointerId);
+    });
+
+    tunerKnobEl.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = lastY - e.clientY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      dragFreq = Math.max(MIN_FREQ, Math.min(MAX_FREQ, dragFreq + (dx + dy) * 0.85));
+      applyFrequency(dragFreq, true);
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      snapIfCloseToStation();
+    };
+    tunerKnobEl.addEventListener("pointerup", endDrag);
+    tunerKnobEl.addEventListener("pointercancel", endDrag);
+
+    tunerKnobEl.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        ensureAudioCtx();
+        const step = e.deltaY < 0 ? 7 : -7;
+        applyFrequency(currentFreq + step, true);
+      },
+      { passive: false }
+    );
+
+    tunerKnobEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        applyFrequency(currentFreq + 8, true);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        applyFrequency(currentFreq - 8, true);
       }
     });
+  }
+
+  // Клик/перетаскивание прямо по подсвеченной шкале частот
+  if (scaleTrackEl) {
+    scaleTrackEl.addEventListener("click", (e) => {
+      const rect = scaleTrackEl.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const freq = MIN_FREQ + ratio * (MAX_FREQ - MIN_FREQ);
+      glideToFrequency(freq);
+    });
+  }
+
+  if (tuneDownBtn) {
+    tuneDownBtn.addEventListener("click", () => {
+      ensureAudioCtx();
+      applyFrequency(currentFreq - 10, true);
+    });
+  }
+  if (tuneUpBtn) {
+    tuneUpBtn.addEventListener("click", () => {
+      ensureAudioCtx();
+      applyFrequency(currentFreq + 10, true);
+    });
+  }
+
+  // Прогресс записи и перемотка
+  audioEl.addEventListener("loadedmetadata", () => {
+    if (timeDisplayEl) {
+      timeDisplayEl.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+    }
   });
+
+  audioEl.addEventListener("timeupdate", () => {
+    if (isSeeking || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+    if (seekInput) {
+      seekInput.value = String(Math.round((audioEl.currentTime / audioEl.duration) * 1000));
+    }
+    if (timeDisplayEl) {
+      timeDisplayEl.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+    }
+  });
+
+  audioEl.addEventListener("ended", () => {
+    const idx = stations.findIndex((s) => s.id === lockedStationId);
+    const nextStation = stations[(idx + 1) % stations.length];
+    if (nextStation) {
+      glideToFrequency(nextStation.freq);
+    }
+  });
+
+  if (seekInput) {
+    seekInput.addEventListener("input", () => {
+      isSeeking = true;
+      if (Number.isFinite(audioEl.duration) && audioEl.duration > 0 && timeDisplayEl) {
+        const previewSec = (Number(seekInput.value) / 1000) * audioEl.duration;
+        timeDisplayEl.textContent = `${formatTime(previewSec)} / ${formatTime(audioEl.duration)}`;
+      }
+    });
+    seekInput.addEventListener("change", () => {
+      if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+        audioEl.currentTime = (Number(seekInput.value) / 1000) * audioEl.duration;
+      }
+      isSeeking = false;
+    });
+  }
 
   if (volumeInput) {
     volumeInput.addEventListener("input", () => {
       const vol = Number(volumeInput.value);
       audioEl.volume = vol;
-      if (masterGain && audioCtx) {
-        masterGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.03);
+      if (sfxMaster && audioCtx) {
+        sfxMaster.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.03);
       }
+    });
+  }
+
+  if (staticToggleBtn) {
+    staticToggleBtn.addEventListener("click", () => {
+      staticEnabled = !staticEnabled;
+      staticToggleBtn.classList.toggle("is-on", staticEnabled);
+      staticToggleBtn.setAttribute("aria-pressed", String(staticEnabled));
+      playMechanicalSwitch(false);
+      updateTubeHissLevel(Boolean(findLockedStation(currentFreq)));
     });
   }
 
@@ -1636,6 +1969,10 @@ function initRadioWidget() {
     collapseBtn.addEventListener("click", () => {
       const collapsed = widget.classList.toggle("is-collapsed");
       collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+      playMechanicalSwitch(true);
     });
   }
+
+  renderScaleAndPresets();
+  applyFrequency(currentFreq, false);
 }
